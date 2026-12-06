@@ -36,15 +36,35 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Phase 4: Locations collection — ONLY approved locations are publicly readable.
-    // Pending/rejected locations are readable only by reviewers or the original submitter.
+    // Phase 4 & 5: Locations collection
+    // - Public read ONLY when status == 'approved'
+    // - Authenticated create ONLY with status == 'pending', empty vote arrays, and 0 rating counts
+    // - Status/votes/rating updates are Cloud-Function-only (clients cannot update/delete)
     match /locations/{locationId} {
       allow read: if resource.data.status == 'approved'
         || (isSignedIn() && resource.data.submittedBy == request.auth.uid)
         || isReviewer();
 
-      // Client writes hardened in Phases 5-7
-      allow write: if false;
+      allow create: if isSignedIn()
+        && request.resource.data.submittedBy == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.region is string
+        && request.resource.data.region.size() > 0
+        && request.resource.data.category is string
+        && request.resource.data.category.size() > 0
+        && request.resource.data.lat is number
+        && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number
+        && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && request.resource.data.approveVoters.size() == 0
+        && request.resource.data.rejectVoters.size() == 0
+        && request.resource.data.avgRating == 0
+        && request.resource.data.ratingCount == 0;
+
+      allow update, delete: if false;
     }
 
     // Default deny for remaining collections

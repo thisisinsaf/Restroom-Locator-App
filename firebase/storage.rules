@@ -1,7 +1,7 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Phase 3: User avatars — public read for signed-in users, owner-only write with type & 5MB size limit
+    // Phase 3: User avatars — owner-only write with type & 5MB size limit
     match /avatars/{uid}/{fileName} {
       allow read: if request.auth != null;
       allow write: if request.auth != null
@@ -12,7 +12,16 @@ service firebase.storage {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
-    // Default deny for other paths until Phase 5
+    // Phase 5: Restroom photos — public read, authenticated upload < 5MB JPG/PNG
+    match /locations/{locationId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.resource.size < 5 * 1024 * 1024
+        && (request.resource.contentType == 'image/jpeg'
+            || request.resource.contentType == 'image/png');
+      allow delete: if false;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

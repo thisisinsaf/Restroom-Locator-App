@@ -5,10 +5,13 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.room.Room
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.storage.FirebaseStorage
+import com.restroomfinder.app.data.local.db.LocationDraftDao
+import com.restroomfinder.app.data.local.db.RestroomDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -51,6 +54,19 @@ object AppModule {
     @Provides
     @Singleton
     fun provideFirebaseFunctions(): FirebaseFunctions = FirebaseFunctions.getInstance()
+
+    @Provides
+    @Singleton
+    fun provideRestroomDatabase(
+        @ApplicationContext context: Context
+    ): RestroomDatabase = Room.databaseBuilder(
+        context,
+        RestroomDatabase::class.java,
+        "restroom_finder.db"
+    ).fallbackToDestructiveMigration(dropAllTables = true).build()
+
+    @Provides
+    fun provideLocationDraftDao(db: RestroomDatabase): LocationDraftDao = db.locationDraftDao()
 
     @Provides
     @Singleton

@@ -25,6 +25,8 @@ import androidx.navigation.compose.rememberNavController
 import com.restroomfinder.app.R
 import com.restroomfinder.app.domain.model.SessionState
 import com.restroomfinder.app.domain.model.ThemePreference
+import com.restroomfinder.app.ui.add.AddLocationScreen
+import com.restroomfinder.app.ui.add.AddLocationViewModel
 import com.restroomfinder.app.ui.auth.AuthViewModel
 import com.restroomfinder.app.ui.auth.ForgotPasswordScreen
 import com.restroomfinder.app.ui.auth.LoginScreen
@@ -256,9 +258,40 @@ fun RestroomAppScaffold(
 
             composable(Routes.ADD_LOCATION) {
                 if (sessionState is SessionState.Authenticated) {
-                    PhaseShellScreen(
-                        title = stringResource(R.string.shell_add_title),
-                        description = stringResource(R.string.shell_add_desc)
+                    val user = sessionState.user
+                    val addViewModel: AddLocationViewModel = hiltViewModel()
+                    val addState by addViewModel.uiState.collectAsStateWithLifecycle()
+
+                    LaunchedEffect(user.uid) {
+                        addViewModel.initializeForUser(user.uid)
+                    }
+
+                    AddLocationScreen(
+                        state = addState,
+                        submitterName = user.name.ifBlank { user.displayIdentifier },
+                        onNameChanged = addViewModel::onNameChanged,
+                        onRegionSelected = addViewModel::onRegionSelected,
+                        onCategorySelected = addViewModel::onCategorySelected,
+                        onGenderSelected = addViewModel::onGenderSelected,
+                        onToggleAccessibility = addViewModel::onToggleAccessibility,
+                        onToggleFeature = addViewModel::onToggleFeature,
+                        onDirectionsNoteChanged = addViewModel::onDirectionsNoteChanged,
+                        onAddressChanged = addViewModel::onAddressChanged,
+                        onCoordinatesUpdated = addViewModel::onCoordinatesUpdated,
+                        onPhotoAdded = addViewModel::onPhotoAdded,
+                        onPhotoRemoved = addViewModel::onPhotoRemoved,
+                        onSubmitClick = addViewModel::submit,
+                        onConfirmDuplicateSubmit = addViewModel::confirmSubmitWithDuplicate,
+                        onDismissDuplicate = addViewModel::dismissDuplicateWarning,
+                        onBackToMapClick = {
+                            addViewModel.resetAfterSuccess()
+                            navController.navigate(Routes.MAP) {
+                                popUpTo(navController.graph.findStartDestination().id) {
+                                    saveState = true
+                                }
+                                launchSingleTop = true
+                            }
+                        }
                     )
                 }
             }

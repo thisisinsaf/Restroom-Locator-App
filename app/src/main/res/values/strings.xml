@@ -135,6 +135,44 @@
     <string name="acc_wide_door">Wide door</string>
     <string name="acc_stall">Accessible stall</string>
 
+    <!-- Add Location & Pick Pin (Phase 5) -->
+    <string name="add_screen_title">Add restroom</string>
+    <string name="add_draft_restored">Draft restored from your device</string>
+    <string name="add_section_basics">1. Basics (Required)</string>
+    <string name="add_name_label">Restroom name *</string>
+    <string name="add_name_placeholder">e.g. Gulshan Park Public Restroom</string>
+    <string name="add_region_label">Region *</string>
+    <string name="add_category_label">Category *</string>
+    <string name="add_section_type">2. Gender &amp; Accessibility</string>
+    <string name="add_section_position">3. Position (Optional)</string>
+    <string name="add_use_gps">Use my GPS</string>
+    <string name="add_pick_pin_button">Pick on map</string>
+    <string name="add_pick_pin_title">Pick location</string>
+    <string name="add_pick_pin_hint">Drag the map to position the pin</string>
+    <string name="add_confirm_location">Confirm location</string>
+    <string name="add_address_label">Address (optional)</string>
+    <string name="add_address_placeholder">Street, landmark, floor…</string>
+    <string name="add_section_details">4. Features &amp; Directions (Optional)</string>
+    <string name="add_directions_note_label">Directions note (optional)</string>
+    <string name="add_directions_note_placeholder">e.g. Ground floor near the east entrance</string>
+    <string name="add_section_photos">5. Photos (%1$d / %2$d, optional)</string>
+    <string name="add_remove_photo">Remove photo</string>
+    <string name="add_submit_button">Submit for review</string>
+    <string name="add_duplicate_title">Possible duplicate nearby</string>
+    <string name="add_duplicate_body">An approved restroom named \"%1$s\" is already within 50 m. Submit anyway to flag it for community reviewers?</string>
+    <string name="add_duplicate_confirm">Submit for review anyway</string>
+    <string name="add_success_title">Sent for review</string>
+    <string name="add_success_body">Thank you! Community reviewers will verify your submission (2 approvals needed) before it appears on the map.</string>
+    <string name="add_offline_queued_title">Saved offline</string>
+    <string name="add_offline_queued_body">No internet connection right now. Your restroom submission is queued and will upload automatically when you reconnect.</string>
+    <string name="add_back_to_map">Back to map</string>
+    <string name="err_loc_name_required">Please enter the restroom name</string>
+    <string name="err_loc_name_short">Name must be at least 2 characters</string>
+    <string name="err_loc_name_long">Name must be under 100 characters</string>
+    <string name="err_loc_region_required">Please select a region</string>
+    <string name="err_loc_category_required">Please select a category</string>
+    <string name="err_loc_coords_invalid">Coordinates are out of valid range</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">Map</string>
     <string name="nav_add">Add</string>

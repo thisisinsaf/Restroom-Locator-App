@@ -1,6 +1,8 @@
 package com.restroomfinder.app
 
 import android.app.Application
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
@@ -8,15 +10,24 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.storage.FirebaseStorage
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 @HiltAndroidApp
-class RestroomFinderApp : Application() {
+class RestroomFinderApp : Application(), Configuration.Provider {
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
 
     var isFirebaseInitialized: Boolean = false
         private set
 
     var isUsingEmulator: Boolean = false
         private set
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setWorkerFactory(workerFactory)
+            .build()
 
     override fun onCreate() {
         super.onCreate()
@@ -26,7 +37,6 @@ class RestroomFinderApp : Application() {
     private fun initFirebase() {
         val existing = FirebaseApp.getApps(this).firstOrNull()
         val app = existing ?: FirebaseApp.initializeApp(this) ?: if (BuildConfig.USE_FIREBASE_EMULATOR) {
-            // Allow running against the local Firebase Emulator Suite before google-services.json is added
             val options = FirebaseOptions.Builder()
                 .setApplicationId("1:000000000000:android:restroomfinderdev")
                 .setApiKey("demo-emulator-api-key")
