@@ -12,7 +12,9 @@ import com.restroomfinder.app.domain.model.ThemePreference
 import com.restroomfinder.app.domain.model.User
 import com.restroomfinder.app.domain.model.UserRole
 import com.restroomfinder.app.domain.repository.AuthRepository
+import com.restroomfinder.app.domain.repository.NotificationRepository
 import com.restroomfinder.app.domain.repository.ThemePreferencesRepository
+import com.restroomfinder.app.domain.repository.UserRepository
 import com.restroomfinder.app.ui.MainViewModel
 import com.restroomfinder.app.ui.auth.AuthViewModel
 import com.restroomfinder.app.ui.navigation.RouteGuard
@@ -290,7 +292,12 @@ class Phase2AuthTest {
             override suspend fun setThemePreference(preference: ThemePreference) {}
         }
         val authVm = AuthViewModel(repo)
-        val mainVm = MainViewModel(themeRepo, repo)
+        val mainVm = MainViewModel(
+            themeRepo,
+            repo,
+            mockk<NotificationRepository>(relaxed = true),
+            mockk<UserRepository>(relaxed = true)
+        )
 
         authVm.onRegisterNameChanged("Nadia")
         authVm.onRegisterEmailChanged("nadia@example.com")

@@ -9,9 +9,12 @@ import com.restroomfinder.app.domain.model.ThemePreference
 import com.restroomfinder.app.domain.model.User
 import com.restroomfinder.app.domain.model.UserRole
 import com.restroomfinder.app.domain.repository.AuthRepository
+import com.restroomfinder.app.domain.repository.NotificationRepository
 import com.restroomfinder.app.domain.repository.ThemePreferencesRepository
+import com.restroomfinder.app.domain.repository.UserRepository
 import com.restroomfinder.app.ui.MainViewModel
 import com.restroomfinder.app.util.AppResult
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -72,7 +75,9 @@ class Phase1ArchitectureThemeTest {
     fun `MainViewModel updates theme preference and restores persisted value on restart`() = runTest {
         val repo = FakeThemePreferencesRepository()
         val authRepo = StubAuthRepository()
-        val viewModel = MainViewModel(repo, authRepo)
+        val notifRepo = mockk<NotificationRepository>(relaxed = true)
+        val userRepo = mockk<UserRepository>(relaxed = true)
+        val viewModel = MainViewModel(repo, authRepo, notifRepo, userRepo)
 
         viewModel.themePreference.test {
             assertEquals(ThemePreference.SYSTEM, awaitItem())
@@ -86,7 +91,7 @@ class Phase1ArchitectureThemeTest {
         }
 
         // Simulate app restart with a fresh ViewModel reading from persisted storage
-        val restartedViewModel = MainViewModel(repo, authRepo)
+        val restartedViewModel = MainViewModel(repo, authRepo, notifRepo, userRepo)
         restartedViewModel.themePreference.test {
             assertEquals(ThemePreference.LIGHT, awaitItem())
             cancelAndIgnoreRemainingEvents()

@@ -229,6 +229,13 @@
     <string name="err_reject_explanation_required">অনুগ্রহ করে কমপক্ষে ৫ অক্ষরের ব্যাখ্যা দিন</string>
     <string name="reject_confirm_button">বাতিল নিশ্চিত করুন</string>
 
+    <!-- Notifications / Alerts (Phase 8) -->
+    <string name="alerts_mark_all_read">সব পঠিত করুন</string>
+    <string name="alerts_tab_review_tasks">রিভিউ টাস্ক (%1$d)</string>
+    <string name="alerts_tab_personal">ব্যক্তিগত (%1$d)</string>
+    <string name="alerts_empty_review_tasks">এই মুহূর্তে কোনো রিভিউ টাস্ক নেই</string>
+    <string name="alerts_empty_personal">এখনো কোনো ব্যক্তিগত বিজ্ঞপ্তি নেই</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">ম্যাপ</string>
     <string name="nav_add">যোগ করুন</string>

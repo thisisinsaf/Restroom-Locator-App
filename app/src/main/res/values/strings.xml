@@ -229,6 +229,13 @@
     <string name="err_reject_explanation_required">Please provide an explanation (at least 5 characters)</string>
     <string name="reject_confirm_button">Confirm reject</string>
 
+    <!-- Notifications / Alerts (Phase 8) -->
+    <string name="alerts_mark_all_read">Mark all read</string>
+    <string name="alerts_tab_review_tasks">Review tasks (%1$d)</string>
+    <string name="alerts_tab_personal">Personal (%1$d)</string>
+    <string name="alerts_empty_review_tasks">No pending review tasks right now</string>
+    <string name="alerts_empty_personal">No personal notifications yet</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">Map</string>
     <string name="nav_add">Add</string>

@@ -5,8 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.restroomfinder.app.domain.model.SessionState
 import com.restroomfinder.app.ui.MainViewModel
 import com.restroomfinder.app.ui.navigation.RestroomAppScaffold
 import com.restroomfinder.app.ui.theme.RestroomFinderTheme
@@ -23,6 +25,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themePreference by mainViewModel.themePreference.collectAsStateWithLifecycle()
             val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
+            val unreadAlertsCount by mainViewModel.unreadAlertsCount.collectAsStateWithLifecycle()
+
+            LaunchedEffect(sessionState) {
+                if (sessionState is SessionState.Authenticated) {
+                    mainViewModel.syncFcmToken((sessionState as SessionState.Authenticated).user.uid)
+                }
+            }
 
             RestroomFinderTheme(themePreference = themePreference) {
                 RestroomAppScaffold(
@@ -30,7 +39,8 @@ class MainActivity : ComponentActivity() {
                     themePreference = themePreference,
                     onThemePreferenceChange = mainViewModel::setThemePreference,
                     onResendVerification = mainViewModel::sendVerificationEmail,
-                    onLogout = mainViewModel::logout
+                    onLogout = mainViewModel::logout,
+                    unreadAlertsCount = unreadAlertsCount
                 )
             }
         }

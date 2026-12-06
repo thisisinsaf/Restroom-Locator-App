@@ -23,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.restroomfinder.app.R
+import com.restroomfinder.app.domain.model.NotificationType
 import com.restroomfinder.app.domain.model.SessionState
 import com.restroomfinder.app.domain.model.ThemePreference
 import com.restroomfinder.app.ui.add.AddLocationScreen
@@ -36,6 +37,8 @@ import com.restroomfinder.app.ui.components.RestroomEmptyView
 import com.restroomfinder.app.ui.map.MapDashboardScreen
 import com.restroomfinder.app.ui.map.MapDashboardViewModel
 import com.restroomfinder.app.ui.map.RateLocationSheet
+import com.restroomfinder.app.ui.notifications.NotificationsScreen
+import com.restroomfinder.app.ui.notifications.NotificationsViewModel
 import com.restroomfinder.app.ui.profile.EditProfileScreen
 import com.restroomfinder.app.ui.profile.ProfileScreen
 import com.restroomfinder.app.ui.profile.ProfileViewModel
@@ -402,9 +405,40 @@ fun RestroomAppScaffold(
 
             composable(Routes.NOTIFICATIONS) {
                 if (sessionState is SessionState.Authenticated) {
-                    PhaseShellScreen(
-                        title = stringResource(R.string.shell_alerts_title),
-                        description = stringResource(R.string.shell_alerts_desc)
+                    val user = sessionState.user
+                    val notificationsViewModel: NotificationsViewModel = hiltViewModel()
+                    val notifState by notificationsViewModel.uiState.collectAsStateWithLifecycle()
+
+                    LaunchedEffect(user.uid, user.canAccessReviewQueue) {
+                        notificationsViewModel.bindUser(user.uid, user.canAccessReviewQueue)
+                    }
+
+                    NotificationsScreen(
+                        state = notifState,
+                        onTabSelected = notificationsViewModel::selectTab,
+                        onMarkAllRead = { notificationsViewModel.markAllAsRead(user.uid) },
+                        onNotificationClick = { notif ->
+                            notificationsViewModel.markAsRead(user.uid, notif.id)
+                            when (notif.type) {
+                                NotificationType.PENDING_REVIEW -> {
+                                    val locId = notif.locationId
+                                    if (user.canAccessReviewQueue && !locId.isNullOrBlank()) {
+                                        navController.navigate("review_detail/$locId")
+                                    }
+                                }
+                                NotificationType.LOCATION_APPROVED -> {
+                                    navController.navigate(Routes.MAP) {
+                                        launchSingleTop = true
+                                    }
+                                }
+                                NotificationType.LOCATION_REJECTED,
+                                NotificationType.RANK_UP -> {
+                                    navController.navigate(Routes.PROFILE) {
+                                        launchSingleTop = true
+                                    }
+                                }
+                            }
+                        }
                     )
                 }
             }

@@ -94,6 +94,16 @@ service cloud.firestore {
       }
     }
 
+    // Phase 8: Notifications — users can read and mark their own notifications as read only.
+    // Creation/deletion is strictly Cloud-Function-only.
+    match /notifications/{uid}/items/{itemId} {
+      allow read: if isOwner(uid);
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+      allow create, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
