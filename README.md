@@ -26,12 +26,15 @@ Gradle automatically injects `@string/mapbox_access_token` and `BuildConfig.MAPB
 3. Download `google-services.json` into `app/google-services.json` (never commit it). Gradle automatically enables the Google Services plugin when this file is present.
 4. Enable **Authentication (Email/Password)**, **Cloud Firestore**, **Firebase Storage**, **Cloud Messaging**, and **Cloud Functions**.
 
-### 4. Local Firebase Emulator Suite
+### 4. Local Firebase Emulator Suite (or Offline Debug Fallback)
 ```bash
 cd firebase
 firebase emulators:start
 ```
 Emulator UI runs at `http://localhost:4000` (Auth `9099`, Firestore `8080`, Functions `5001`, Storage `9199`).
+
+- **Physical device with Emulator:** run `adb reverse tcp:9099 tcp:9099 && adb reverse tcp:8080 tcp:8080 && adb reverse tcp:5001 tcp:5001 && adb reverse tcp:9199 tcp:9199` and set `FIREBASE_EMULATOR_HOST=127.0.0.1` in `local.properties`.
+- **Debug Local Fallback:** In debug builds with `USE_FIREBASE_EMULATOR=true`, if the local emulator is not running or unreachable, authentication automatically falls back to an on-device DataStore dev store (`LocalDevAuthStore`) so Register, Login (Email or Bangladesh mobile number), Session Persistence, and Logout can be tested immediately on both emulators and physical phones. Set `USE_FIREBASE_EMULATOR=false` (with a valid `app/google-services.json`) to connect directly to production Firebase.
 
 ### 5. Build & Test
 ```bash

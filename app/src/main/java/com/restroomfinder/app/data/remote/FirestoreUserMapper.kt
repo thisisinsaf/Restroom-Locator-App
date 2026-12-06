@@ -14,6 +14,7 @@ object FirestoreUserMapper {
         "uid" to user.uid,
         "name" to user.name,
         "email" to user.email,
+        "phone" to user.phone,
         "avatarUrl" to user.avatarUrl,
         "points" to user.points,
         "rank" to user.rank.name,
@@ -34,10 +35,15 @@ object FirestoreUserMapper {
             RankLevel.entries.firstOrNull { it.name.equals(raw, ignoreCase = true) }
         } ?: RankLevel.fromPoints(points)
 
+        val phone = doc.getString("phone")
+        val rawEmail = doc.getString("email") ?: fallbackFirebaseUser?.email.orEmpty()
+        val displayEmail = if (rawEmail.endsWith("@phone.restroomfinder.app")) "" else rawEmail
+
         return User(
             uid = doc.id.ifBlank { fallbackFirebaseUser?.uid.orEmpty() },
             name = doc.getString("name") ?: fallbackFirebaseUser?.displayName.orEmpty(),
-            email = doc.getString("email") ?: fallbackFirebaseUser?.email.orEmpty(),
+            email = displayEmail,
+            phone = phone,
             avatarUrl = doc.getString("avatarUrl") ?: fallbackFirebaseUser?.photoUrl?.toString(),
             points = points,
             rank = storedRank,
@@ -53,14 +59,20 @@ object FirestoreUserMapper {
         )
     }
 
-    fun fallbackFromFirebaseUser(firebaseUser: FirebaseUser): User = User(
-        uid = firebaseUser.uid,
-        name = firebaseUser.displayName.orEmpty(),
-        email = firebaseUser.email.orEmpty(),
-        avatarUrl = firebaseUser.photoUrl?.toString(),
-        points = 0,
-        rank = RankLevel.EXPLORER,
-        role = UserRole.USER,
-        emailVerified = firebaseUser.isEmailVerified
-    )
+    fun fallbackFromFirebaseUser(firebaseUser: FirebaseUser): User {
+        val rawEmail = firebaseUser.email.orEmpty()
+        val isSyntheticPhone = rawEmail.endsWith("@phone.restroomfinder.app")
+        val extractedPhone = if (isSyntheticPhone) "+${rawEmail.substringBefore('@')}" else null
+        return User(
+            uid = firebaseUser.uid,
+            name = firebaseUser.displayName.orEmpty(),
+            email = if (isSyntheticPhone) "" else rawEmail,
+            phone = extractedPhone,
+            avatarUrl = firebaseUser.photoUrl?.toString(),
+            points = 0,
+            rank = RankLevel.EXPLORER,
+            role = UserRole.USER,
+            emailVerified = firebaseUser.isEmailVerified
+        )
+    }
 }

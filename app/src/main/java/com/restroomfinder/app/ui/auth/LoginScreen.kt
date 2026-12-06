@@ -105,12 +105,12 @@ fun LoginScreen(
             AppTextField(
                 value = state.email,
                 onValueChange = onEmailChanged,
-                label = stringResource(R.string.auth_email_label),
-                placeholder = stringResource(R.string.auth_email_placeholder),
+                label = stringResource(R.string.auth_identifier_label),
+                placeholder = stringResource(R.string.auth_identifier_placeholder),
                 errorMessage = state.emailError?.toLocalizedMessage(),
                 enabled = !state.isLoading,
                 keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
+                    keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Next
                 ),
                 modifier = Modifier.testTag("login_email_field")

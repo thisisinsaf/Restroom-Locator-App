@@ -7,8 +7,10 @@
     <!-- Auth — Login (02_Login) -->
     <string name="auth_welcome_back">স্বাগতম</string>
     <string name="auth_login_subtitle">রেটিং, রিপোর্ট এবং নতুন রেস্টরুম যোগ করতে লগ ইন করুন</string>
+    <string name="auth_identifier_label">ইমেইল বা বাংলাদেশি মোবাইল নম্বর</string>
+    <string name="auth_identifier_placeholder">name@example.com অথবা 01712345678</string>
     <string name="auth_email_label">ইমেইল</string>
-    <string name="auth_email_placeholder">you@example.com</string>
+    <string name="auth_email_placeholder">name@example.com</string>
     <string name="auth_password_label">পাসওয়ার্ড</string>
     <string name="auth_password_placeholder">আপনার পাসওয়ার্ড লিখুন</string>
     <string name="auth_forgot_password_link">পাসওয়ার্ড ভুলে গেছেন?</string>
@@ -20,8 +22,8 @@
     <!-- Auth — Register (03_Register) -->
     <string name="auth_create_account">অ্যাকাউন্ট তৈরি করুন</string>
     <string name="auth_name_label">পূর্ণ নাম *</string>
-    <string name="auth_name_placeholder">আপনার নাম লিখুন</string>
-    <string name="auth_register_password_placeholder">কমপক্ষে ৮ অক্ষর</string>
+    <string name="auth_name_placeholder">আপনার পূর্ণ নাম লিখুন</string>
+    <string name="auth_register_password_placeholder">কমপক্ষে ৮ অক্ষর, অক্ষর ও সংখ্যা সহ</string>
     <string name="auth_confirm_password_label">পাসওয়ার্ড নিশ্চিত করুন *</string>
     <string name="auth_confirm_password_placeholder">পুনরায় পাসওয়ার্ড লিখুন</string>
     <string name="auth_terms_checkbox">আমি শর্তাবলী ও গোপনীয়তা নীতিতে সম্মত</string>
@@ -36,16 +38,20 @@
     <string name="auth_reset_sent_body">%1$s ঠিকানায় অ্যাকাউন্ট থাকলে শীঘ্রই পাসওয়ার্ড রিসেটের নির্দেশনা পাবেন।</string>
     <string name="auth_back_to_login">লগ ইনে ফিরে যান</string>
 
-    <!-- Auth — Validation Errors -->
-    <string name="err_name_required">নাম আবশ্যক</string>
+    <!-- Auth — Distinct Field-Level Validation Errors -->
+    <string name="err_name_required">অনুগ্রহ করে আপনার পূর্ণ নাম লিখুন</string>
     <string name="err_name_too_short">নাম কমপক্ষে ২ অক্ষরের হতে হবে</string>
-    <string name="err_email_required">ইমেইল আবশ্যক</string>
-    <string name="err_email_invalid">সঠিক ইমেইল ঠিকানা দিন</string>
-    <string name="err_password_required">পাসওয়ার্ড আবশ্যক</string>
+    <string name="err_name_invalid_chars">নামে শুধুমাত্র অক্ষর, স্পেস এবং ডট (.) ব্যবহার করা যাবে</string>
+    <string name="err_identifier_required">অনুগ্রহ করে আপনার ইমেইল বা বাংলাদেশি মোবাইল নম্বর দিন</string>
+    <string name="err_email_required">অনুগ্রহ করে আপনার ইমেইল ঠিকানা দিন</string>
+    <string name="err_email_invalid">সঠিক ইমেইল ঠিকানা দিন (যেমন: name@example.com)</string>
+    <string name="err_bd_phone_invalid">সঠিক ১১-সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন (যেমন: 01712345678 বা +8801712345678)</string>
+    <string name="err_password_required">অনুগ্রহ করে আপনার পাসওয়ার্ড লিখুন</string>
     <string name="err_password_too_short">পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে</string>
-    <string name="err_confirm_password_required">পাসওয়ার্ড নিশ্চিত করুন</string>
-    <string name="err_passwords_mismatch">পাসওয়ার্ড দুটি মিলতে হবে</string>
-    <string name="err_terms_required">শর্তাবলীতে সম্মতি দিন</string>
+    <string name="err_password_missing_letter_or_digit">পাসওয়ার্ডে কমপক্ষে একটি অক্ষর এবং একটি সংখ্যা থাকতে হবে</string>
+    <string name="err_confirm_password_required">অনুগ্রহ করে পাসওয়ার্ড নিশ্চিত করুন</string>
+    <string name="err_passwords_mismatch">পাসওয়ার্ড দুটি মিলছে না</string>
+    <string name="err_terms_required">অনুগ্রহ করে শর্তাবলী ও গোপনীয়তা নীতিতে সম্মতি দিন</string>
 
     <!-- Guest & Logout -->
     <string name="guest_banner_message">গেস্ট মোড • অবদান রাখতে লগ ইন করুন</string>

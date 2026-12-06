@@ -27,7 +27,7 @@ class LoginScreenUiTest {
             RestroomFinderTheme {
                 LoginScreen(
                     state = LoginFormState(
-                        emailError = ValidationError.EMAIL_REQUIRED,
+                        emailError = ValidationError.IDENTIFIER_REQUIRED,
                         passwordError = ValidationError.PASSWORD_REQUIRED,
                         generalError = AuthErrorMapper.INVALID_CREDENTIALS_MESSAGE
                     ),

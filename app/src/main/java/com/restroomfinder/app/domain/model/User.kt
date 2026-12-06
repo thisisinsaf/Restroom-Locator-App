@@ -43,6 +43,7 @@ data class User(
     val uid: String = "",
     val name: String = "",
     val email: String = "",
+    val phone: String? = null,
     val avatarUrl: String? = null,
     val points: Int = 0,
     val rank: RankLevel = RankLevel.EXPLORER,
@@ -58,4 +59,7 @@ data class User(
 ) {
     val canAccessReviewQueue: Boolean
         get() = role.isReviewerOrAdmin || rank.canReview
+
+    val displayIdentifier: String
+        get() = email.ifBlank { phone.orEmpty() }
 }

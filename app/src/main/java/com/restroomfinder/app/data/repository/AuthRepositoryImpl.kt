@@ -10,6 +10,8 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.restroomfinder.app.BuildConfig
+import com.restroomfinder.app.data.local.LocalDevAuthStore
 import com.restroomfinder.app.data.remote.AuthErrorMapper
 import com.restroomfinder.app.data.remote.FirestoreUserMapper
 import com.restroomfinder.app.domain.model.RankLevel
@@ -18,11 +20,13 @@ import com.restroomfinder.app.domain.model.User
 import com.restroomfinder.app.domain.model.UserRole
 import com.restroomfinder.app.domain.repository.AuthRepository
 import com.restroomfinder.app.util.AppResult
+import com.restroomfinder.app.util.AuthValidator
+import com.restroomfinder.app.util.AuthValidator.AuthIdentifier
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import java.io.IOException
@@ -33,12 +37,16 @@ import javax.inject.Singleton
 class AuthRepositoryImpl @Inject constructor(
     private val firebaseAuth: FirebaseAuth,
     private val firestore: FirebaseFirestore,
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
+    private val localDevAuthStore: LocalDevAuthStore
 ) : AuthRepository {
 
     private object Keys {
         val GUEST_MODE = booleanPreferencesKey("guest_mode_active")
     }
+
+    private val isLocalDevFallbackAllowed: Boolean
+        get() = BuildConfig.DEBUG && BuildConfig.USE_FIREBASE_EMULATOR
 
     private val guestModeFlow: Flow<Boolean> =
         dataStore.data
@@ -47,7 +55,7 @@ class AuthRepositoryImpl @Inject constructor(
             }
             .map { prefs -> prefs[Keys.GUEST_MODE] ?: false }
 
-    private val authUserFlow: Flow<User?> = callbackFlow {
+    private val firebaseUserFlow: Flow<User?> = callbackFlow {
         var profileListener: ListenerRegistration? = null
 
         val authListener = FirebaseAuth.AuthStateListener { auth ->
@@ -78,10 +86,13 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override val currentUser: Flow<User?> = authUserFlow
+    override val currentUser: Flow<User?> =
+        combine(firebaseUserFlow, localDevAuthStore.activeDevUser) { fbUser, devUser ->
+            fbUser ?: if (isLocalDevFallbackAllowed) devUser else null
+        }
 
     override val sessionState: Flow<SessionState> =
-        combine(authUserFlow, guestModeFlow) { user, isGuest ->
+        combine(currentUser, guestModeFlow) { user, isGuest ->
             when {
                 user != null -> SessionState.Authenticated(user)
                 isGuest -> SessionState.Guest
@@ -89,21 +100,29 @@ class AuthRepositoryImpl @Inject constructor(
             }
         }
 
+    @Volatile
+    private var lastDevUid: String? = null
+
     override val isAuthenticated: Boolean
-        get() = firebaseAuth.currentUser != null
+        get() = firebaseAuth.currentUser != null || (isLocalDevFallbackAllowed && lastDevUid != null)
 
     override val currentUserId: String?
-        get() = firebaseAuth.currentUser?.uid
+        get() = firebaseAuth.currentUser?.uid ?: if (isLocalDevFallbackAllowed) lastDevUid else null
 
     override suspend fun login(email: String, password: String): AppResult<User> {
+        val identifier = AuthValidator.parseIdentifier(email)
+            ?: return AppResult.Error(AuthErrorMapper.INVALID_CREDENTIALS_MESSAGE)
+
         return try {
             val result = firebaseAuth
-                .signInWithEmailAndPassword(email.trim(), password)
+                .signInWithEmailAndPassword(identifier.authEmailForFirebase, password)
                 .await()
             val fbUser = result.user
                 ?: return AppResult.Error(AuthErrorMapper.GENERIC_ERROR_MESSAGE)
 
             setGuestFlag(false)
+            localDevAuthStore.clearActiveSession()
+            lastDevUid = null
 
             val docRef = firestore
                 .collection(FirestoreUserMapper.COLLECTION_USERS)
@@ -117,8 +136,9 @@ class AuthRepositoryImpl @Inject constructor(
                 val newUser = User(
                     uid = fbUser.uid,
                     name = fbUser.displayName?.takeIf { it.isNotBlank() }
-                        ?: email.substringBefore('@'),
-                    email = fbUser.email ?: email.trim(),
+                        ?: identifier.normalized.substringBefore('@'),
+                    email = if (identifier is AuthIdentifier.Email) identifier.normalized else "",
+                    phone = if (identifier is AuthIdentifier.BangladeshPhone) identifier.normalized else null,
                     points = 0,
                     rank = RankLevel.EXPLORER,
                     role = UserRole.USER,
@@ -131,7 +151,16 @@ class AuthRepositoryImpl @Inject constructor(
             }
             AppResult.Success(user)
         } catch (t: Throwable) {
-            AppResult.Error(AuthErrorMapper.mapLoginException(t))
+            if (isLocalDevFallbackAllowed && AuthErrorMapper.isNetworkOrConnectionError(t)) {
+                val localResult = localDevAuthStore.login(identifier, password)
+                if (localResult is AppResult.Success) {
+                    setGuestFlag(false)
+                    lastDevUid = localResult.data.uid
+                }
+                localResult
+            } else {
+                AppResult.Error(AuthErrorMapper.mapLoginException(t))
+            }
         }
     }
 
@@ -140,12 +169,14 @@ class AuthRepositoryImpl @Inject constructor(
         email: String,
         password: String
     ): AppResult<User> {
+        val identifier = AuthValidator.parseIdentifier(email)
+            ?: return AppResult.Error(AuthErrorMapper.INVALID_CREDENTIALS_MESSAGE)
+
         return try {
             val trimmedName = name.trim()
-            val trimmedEmail = email.trim()
 
             val result = firebaseAuth
-                .createUserWithEmailAndPassword(trimmedEmail, password)
+                .createUserWithEmailAndPassword(identifier.authEmailForFirebase, password)
                 .await()
             val fbUser = result.user
                 ?: return AppResult.Error(AuthErrorMapper.GENERIC_ERROR_MESSAGE)
@@ -159,7 +190,8 @@ class AuthRepositoryImpl @Inject constructor(
             val newUser = User(
                 uid = fbUser.uid,
                 name = trimmedName,
-                email = trimmedEmail,
+                email = if (identifier is AuthIdentifier.Email) identifier.normalized else "",
+                phone = if (identifier is AuthIdentifier.BangladeshPhone) identifier.normalized else null,
                 avatarUrl = null,
                 points = 0,
                 rank = RankLevel.EXPLORER,
@@ -181,13 +213,26 @@ class AuthRepositoryImpl @Inject constructor(
                 .await()
 
             setGuestFlag(false)
+            localDevAuthStore.clearActiveSession()
+            lastDevUid = null
 
-            // Best-effort verification email (Step 8)
-            runCatching { fbUser.sendEmailVerification().await() }
+            // Best-effort verification email for email-based registrations
+            if (identifier is AuthIdentifier.Email) {
+                runCatching { fbUser.sendEmailVerification().await() }
+            }
 
             AppResult.Success(newUser)
         } catch (t: Throwable) {
-            AppResult.Error(AuthErrorMapper.mapRegisterException(t))
+            if (isLocalDevFallbackAllowed && AuthErrorMapper.isNetworkOrConnectionError(t)) {
+                val localResult = localDevAuthStore.register(name, identifier, password)
+                if (localResult is AppResult.Success) {
+                    setGuestFlag(false)
+                    lastDevUid = localResult.data.uid
+                }
+                localResult
+            } else {
+                AppResult.Error(AuthErrorMapper.mapRegisterException(t))
+            }
         }
     }
 
@@ -196,11 +241,10 @@ class AuthRepositoryImpl @Inject constructor(
             firebaseAuth.sendPasswordResetEmail(email.trim()).await()
             AppResult.Success(Unit)
         } catch (t: Throwable) {
-            if (AuthErrorMapper.shouldSwallowPasswordResetError(t)) {
-                // Never reveal whether an email is registered
-                AppResult.Success(Unit)
-            } else {
-                AppResult.Error(AuthErrorMapper.mapPasswordResetException(t))
+            when {
+                AuthErrorMapper.shouldSwallowPasswordResetError(t) -> AppResult.Success(Unit)
+                isLocalDevFallbackAllowed && AuthErrorMapper.isNetworkOrConnectionError(t) -> AppResult.Success(Unit)
+                else -> AppResult.Error(AuthErrorMapper.mapPasswordResetException(t))
             }
         }
     }
@@ -212,7 +256,7 @@ class AuthRepositoryImpl @Inject constructor(
             fbUser.sendEmailVerification().await()
             AppResult.Success(Unit)
         } catch (t: Throwable) {
-            AppResult.Error(AuthErrorMapper.GENERIC_ERROR_MESSAGE)
+            AppResult.Error(AuthErrorMapper.mapLoginException(t))
         }
     }
 
@@ -222,6 +266,8 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun logout() {
         firebaseAuth.signOut()
+        localDevAuthStore.clearActiveSession()
+        lastDevUid = null
         setGuestFlag(false)
     }
 

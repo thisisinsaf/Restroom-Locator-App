@@ -413,17 +413,17 @@ private fun ProfileShellScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = user.name.ifBlank { user.email },
+                        text = user.name.ifBlank { user.displayIdentifier },
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = stringResource(R.string.profile_signed_in_as, user.email, user.rank.title),
+                        text = stringResource(R.string.profile_signed_in_as, user.displayIdentifier, user.rank.title),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    if (!user.emailVerified) {
+                    if (user.email.isNotBlank() && !user.emailVerified) {
                         val extended = AppTheme.extendedColors
                         Surface(
                             color = extended.warningContainer,
