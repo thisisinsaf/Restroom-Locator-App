@@ -1,6 +1,60 @@
 <resources>
     <string name="app_name">রেস্টরুম ফাইন্ডার</string>
 
+    <!-- Splash -->
+    <string name="splash_tagline">আপনার আশেপাশের যাচাইকৃত রেস্টরুম</string>
+
+    <!-- Auth — Login (02_Login) -->
+    <string name="auth_welcome_back">স্বাগতম</string>
+    <string name="auth_login_subtitle">রেটিং, রিপোর্ট এবং নতুন রেস্টরুম যোগ করতে লগ ইন করুন</string>
+    <string name="auth_email_label">ইমেইল</string>
+    <string name="auth_email_placeholder">you@example.com</string>
+    <string name="auth_password_label">পাসওয়ার্ড</string>
+    <string name="auth_password_placeholder">আপনার পাসওয়ার্ড লিখুন</string>
+    <string name="auth_forgot_password_link">পাসওয়ার্ড ভুলে গেছেন?</string>
+    <string name="auth_login_button">লগ ইন</string>
+    <string name="auth_or_divider">অথবা</string>
+    <string name="auth_continue_guest">গেস্ট হিসেবে চালিয়ে যান</string>
+    <string name="auth_new_here_register">নতুন ব্যবহারকারী? রেজিস্টার করুন</string>
+
+    <!-- Auth — Register (03_Register) -->
+    <string name="auth_create_account">অ্যাকাউন্ট তৈরি করুন</string>
+    <string name="auth_name_label">পূর্ণ নাম *</string>
+    <string name="auth_name_placeholder">আপনার নাম লিখুন</string>
+    <string name="auth_register_password_placeholder">কমপক্ষে ৮ অক্ষর</string>
+    <string name="auth_confirm_password_label">পাসওয়ার্ড নিশ্চিত করুন *</string>
+    <string name="auth_confirm_password_placeholder">পুনরায় পাসওয়ার্ড লিখুন</string>
+    <string name="auth_terms_checkbox">আমি শর্তাবলী ও গোপনীয়তা নীতিতে সম্মত</string>
+    <string name="auth_register_button">রেজিস্টার</string>
+    <string name="auth_already_have_account">ইতিমধ্যে অ্যাকাউন্ট আছে? লগ ইন করুন</string>
+
+    <!-- Auth — Forgot Password (04_Forgot_Password) -->
+    <string name="auth_forgot_password_title">পাসওয়ার্ড রিসেট</string>
+    <string name="auth_forgot_password_instructions">আপনার অ্যাকাউন্টের ইমেইল দিন, আমরা পাসওয়ার্ড রিসেট লিংক পাঠাব।</string>
+    <string name="auth_send_reset_link">রিসেট লিংক পাঠান</string>
+    <string name="auth_reset_sent_title">রিসেট লিংক পাঠানো হয়েছে</string>
+    <string name="auth_reset_sent_body">%1$s ঠিকানায় অ্যাকাউন্ট থাকলে শীঘ্রই পাসওয়ার্ড রিসেটের নির্দেশনা পাবেন।</string>
+    <string name="auth_back_to_login">লগ ইনে ফিরে যান</string>
+
+    <!-- Auth — Validation Errors -->
+    <string name="err_name_required">নাম আবশ্যক</string>
+    <string name="err_name_too_short">নাম কমপক্ষে ২ অক্ষরের হতে হবে</string>
+    <string name="err_email_required">ইমেইল আবশ্যক</string>
+    <string name="err_email_invalid">সঠিক ইমেইল ঠিকানা দিন</string>
+    <string name="err_password_required">পাসওয়ার্ড আবশ্যক</string>
+    <string name="err_password_too_short">পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে</string>
+    <string name="err_confirm_password_required">পাসওয়ার্ড নিশ্চিত করুন</string>
+    <string name="err_passwords_mismatch">পাসওয়ার্ড দুটি মিলতে হবে</string>
+    <string name="err_terms_required">শর্তাবলীতে সম্মতি দিন</string>
+
+    <!-- Guest & Logout -->
+    <string name="guest_banner_message">গেস্ট মোড • অবদান রাখতে লগ ইন করুন</string>
+    <string name="auth_logout_button">লগ আউট</string>
+    <string name="profile_signed_in_as">%1$s (%2$s) হিসেবে লগ ইন করা</string>
+    <string name="profile_email_unverified">ইমেইল যাচাই করা হয়নি — অবদান রাখতে যাচাই করুন</string>
+    <string name="profile_resend_verification">পুনরায় পাঠান</string>
+    <string name="cd_back">পেছনে যান</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">ম্যাপ</string>
     <string name="nav_add">যোগ করুন</string>
@@ -25,7 +79,7 @@
     <string name="theme_system">সিস্টেম ডিফল্ট</string>
     <string name="theme_persisted_hint">ডাটাস্টোরে সংরক্ষিত — অ্যাপ পুনরায় চালু করলেও বহাল থাকে।</string>
 
-    <!-- Phase 1 Shell Placeholders -->
+    <!-- Phase 1/2 Shell Placeholders -->
     <string name="shell_map_title">ম্যাপবক্স ড্যাশবোর্ড</string>
     <string name="shell_map_desc">ম্যাপবক্স কম্পোজ ম্যাপ, ক্লাস্টারিং এবং হাঁটার পথের নির্দেশনা ফেজ ৪ ও ফেজ ১০-এ যুক্ত হবে।</string>
     <string name="shell_add_title">রেস্টরুম যোগ করুন</string>
@@ -34,7 +88,7 @@
     <string name="shell_review_desc">২ জন ভিন্ন রিভিউয়ারের ভোটিং সিস্টেম ফেজ ৭-এ যুক্ত হবে।</string>
     <string name="shell_alerts_title">বিজ্ঞপ্তিসমূহ</string>
     <string name="shell_alerts_desc">রিভিউ টাস্ক এবং অনুমোদন/বাতিলের বিজ্ঞপ্তি ফেজ ৮-এ যুক্ত হবে।</string>
-    <string name="shell_profile_title">প্রোফাইল ও থিম সেটিংস</string>
+    <string name="shell_profile_title">প্রোফাইল ও সেটিংস</string>
     <string name="shell_components_preview">কমন কম্পোনেন্ট প্রিভিউ</string>
     <string name="sample_field_label">নমুনা টেক্সট ফিল্ড</string>
     <string name="sample_field_placeholder">লিখে পরীক্ষা করুন…</string>

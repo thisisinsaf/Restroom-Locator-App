@@ -1,7 +1,38 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Phase 0 starter rules — hardened per phase (Phases 2-11)
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Phase 2: Users collection — users can create/read/edit their own profile,
+    // but CANNOT set privileged roles or mutate server-managed points/ranks/stats.
+    match /users/{uid} {
+      allow read: if isSignedIn();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'user'
+        && request.resource.data.points == 0
+        && request.resource.data.rank == 'EXPLORER'
+        && request.resource.data.locationsApproved == 0;
+
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.points == resource.data.points
+        && request.resource.data.rank == resource.data.rank
+        && request.resource.data.locationsApproved == resource.data.locationsApproved;
+
+      allow delete: if false;
+    }
+
+    // Default deny for collections implemented in Phases 4-9
     match /{document=**} {
       allow read, write: if false;
     }

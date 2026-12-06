@@ -22,11 +22,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val themePreference by mainViewModel.themePreference.collectAsStateWithLifecycle()
+            val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
 
             RestroomFinderTheme(themePreference = themePreference) {
                 RestroomAppScaffold(
+                    sessionState = sessionState,
                     themePreference = themePreference,
-                    onThemePreferenceChange = mainViewModel::setThemePreference
+                    onThemePreferenceChange = mainViewModel::setThemePreference,
+                    onResendVerification = mainViewModel::sendVerificationEmail,
+                    onLogout = mainViewModel::logout
                 )
             }
         }

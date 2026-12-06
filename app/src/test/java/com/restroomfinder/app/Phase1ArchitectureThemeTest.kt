@@ -4,15 +4,19 @@ import app.cash.turbine.test
 import com.restroomfinder.app.domain.model.GenderType
 import com.restroomfinder.app.domain.model.LocationStatus
 import com.restroomfinder.app.domain.model.RankLevel
+import com.restroomfinder.app.domain.model.SessionState
 import com.restroomfinder.app.domain.model.ThemePreference
 import com.restroomfinder.app.domain.model.User
 import com.restroomfinder.app.domain.model.UserRole
+import com.restroomfinder.app.domain.repository.AuthRepository
 import com.restroomfinder.app.domain.repository.ThemePreferencesRepository
 import com.restroomfinder.app.ui.MainViewModel
+import com.restroomfinder.app.util.AppResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -50,10 +54,25 @@ class Phase1ArchitectureThemeTest {
         }
     }
 
+    private class StubAuthRepository : AuthRepository {
+        private val state = MutableStateFlow<SessionState>(SessionState.Unauthenticated)
+        override val sessionState: Flow<SessionState> = state
+        override val currentUser: Flow<User?> = state.map { (it as? SessionState.Authenticated)?.user }
+        override val isAuthenticated: Boolean get() = state.value is SessionState.Authenticated
+        override val currentUserId: String? get() = (state.value as? SessionState.Authenticated)?.user?.uid
+        override suspend fun login(email: String, password: String): AppResult<User> = AppResult.Error("stub")
+        override suspend fun register(name: String, email: String, password: String): AppResult<User> = AppResult.Error("stub")
+        override suspend fun sendPasswordResetEmail(email: String): AppResult<Unit> = AppResult.Success(Unit)
+        override suspend fun sendEmailVerification(): AppResult<Unit> = AppResult.Success(Unit)
+        override suspend fun continueAsGuest() { state.value = SessionState.Guest }
+        override suspend fun logout() { state.value = SessionState.Unauthenticated }
+    }
+
     @Test
     fun `MainViewModel updates theme preference and restores persisted value on restart`() = runTest {
         val repo = FakeThemePreferencesRepository()
-        val viewModel = MainViewModel(repo)
+        val authRepo = StubAuthRepository()
+        val viewModel = MainViewModel(repo, authRepo)
 
         viewModel.themePreference.test {
             assertEquals(ThemePreference.SYSTEM, awaitItem())
@@ -67,7 +86,7 @@ class Phase1ArchitectureThemeTest {
         }
 
         // Simulate app restart with a fresh ViewModel reading from persisted storage
-        val restartedViewModel = MainViewModel(repo)
+        val restartedViewModel = MainViewModel(repo, authRepo)
         restartedViewModel.themePreference.test {
             assertEquals(ThemePreference.LIGHT, awaitItem())
             cancelAndIgnoreRemainingEvents()

@@ -1,6 +1,60 @@
 <resources>
     <string name="app_name">Restroom Finder</string>
 
+    <!-- Splash -->
+    <string name="splash_tagline">Community-verified restrooms nearby</string>
+
+    <!-- Auth — Login (02_Login) -->
+    <string name="auth_welcome_back">Welcome back</string>
+    <string name="auth_login_subtitle">Sign in to rate, report, and add restrooms</string>
+    <string name="auth_email_label">Email</string>
+    <string name="auth_email_placeholder">you@example.com</string>
+    <string name="auth_password_label">Password</string>
+    <string name="auth_password_placeholder">Enter your password</string>
+    <string name="auth_forgot_password_link">Forgot password?</string>
+    <string name="auth_login_button">Log in</string>
+    <string name="auth_or_divider">or</string>
+    <string name="auth_continue_guest">Continue as guest</string>
+    <string name="auth_new_here_register">New here? Register</string>
+
+    <!-- Auth — Register (03_Register) -->
+    <string name="auth_create_account">Create account</string>
+    <string name="auth_name_label">Full name *</string>
+    <string name="auth_name_placeholder">Enter your name</string>
+    <string name="auth_register_password_placeholder">At least 8 characters</string>
+    <string name="auth_confirm_password_label">Confirm password *</string>
+    <string name="auth_confirm_password_placeholder">Re-enter password</string>
+    <string name="auth_terms_checkbox">I agree to the terms and privacy policy</string>
+    <string name="auth_register_button">Register</string>
+    <string name="auth_already_have_account">Already have an account? Log in</string>
+
+    <!-- Auth — Forgot Password (04_Forgot_Password) -->
+    <string name="auth_forgot_password_title">Forgot password</string>
+    <string name="auth_forgot_password_instructions">Enter the email associated with your account and we will send a password reset link.</string>
+    <string name="auth_send_reset_link">Send reset link</string>
+    <string name="auth_reset_sent_title">Reset link sent</string>
+    <string name="auth_reset_sent_body">If an account exists for %1$s, you will receive password reset instructions shortly.</string>
+    <string name="auth_back_to_login">Back to login</string>
+
+    <!-- Auth — Validation Errors -->
+    <string name="err_name_required">Name is required</string>
+    <string name="err_name_too_short">Name must be at least 2 characters</string>
+    <string name="err_email_required">Email is required</string>
+    <string name="err_email_invalid">Enter a valid email address</string>
+    <string name="err_password_required">Password is required</string>
+    <string name="err_password_too_short">Password must be at least 8 characters</string>
+    <string name="err_confirm_password_required">Please confirm your password</string>
+    <string name="err_passwords_mismatch">Passwords must match</string>
+    <string name="err_terms_required">Please agree to the terms and privacy policy</string>
+
+    <!-- Guest & Logout -->
+    <string name="guest_banner_message">Guest mode • Log in to contribute</string>
+    <string name="auth_logout_button">Log out</string>
+    <string name="profile_signed_in_as">Signed in as %1$s (%2$s)</string>
+    <string name="profile_email_unverified">Email not verified yet — verify to unlock contributions</string>
+    <string name="profile_resend_verification">Resend verification</string>
+    <string name="cd_back">Navigate back</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">Map</string>
     <string name="nav_add">Add</string>
@@ -25,7 +79,7 @@
     <string name="theme_system">System default</string>
     <string name="theme_persisted_hint">Saved in DataStore — persists across app restarts.</string>
 
-    <!-- Phase 1 Shell Placeholders -->
+    <!-- Phase 1/2 Shell Placeholders -->
     <string name="shell_map_title">Mapbox Dashboard</string>
     <string name="shell_map_desc">Mapbox Compose map, clustering, Streets/Satellite styles, and in-app walking routes arrive in Phase 4 &amp; Phase 10.</string>
     <string name="shell_add_title">Add Restroom</string>
@@ -34,7 +88,7 @@
     <string name="shell_review_desc">2-distinct-reviewer voting queue and server-side Cloud Function checks arrive in Phase 7.</string>
     <string name="shell_alerts_title">Notifications</string>
     <string name="shell_alerts_desc">Reviewer tasks and personal approval/rejection alerts arrive in Phase 8.</string>
-    <string name="shell_profile_title">Profile &amp; Theme Settings</string>
+    <string name="shell_profile_title">Profile &amp; Settings</string>
     <string name="shell_components_preview">Shared Component Preview</string>
     <string name="sample_field_label">Sample Text Field</string>
     <string name="sample_field_placeholder">Type to test input &amp; validation…</string>
