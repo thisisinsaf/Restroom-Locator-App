@@ -61,6 +61,40 @@
     <string name="profile_resend_verification">Resend verification</string>
     <string name="cd_back">Navigate back</string>
 
+    <!-- Profile, Edit Profile, Avatar Picker, Settings, Rank Info (Phase 3) -->
+    <string name="profile_rank_points_next">%1$s • %2$d / %3$d pts</string>
+    <string name="profile_rank_points_max">%1$s • %2$d pts</string>
+    <string name="stat_added">Added</string>
+    <string name="stat_approved">Approved</string>
+    <string name="stat_ratings">Ratings</string>
+    <string name="stat_reports">Reports</string>
+    <string name="profile_edit_button">Edit profile</string>
+    <string name="profile_rank_info_button">Rank info</string>
+    <string name="profile_contributions_title">My Contributions</string>
+    <string name="profile_contributions_empty">No restroom submissions yet. Add a restroom to earn points!</string>
+    <string name="edit_profile_title">Edit profile</string>
+    <string name="edit_profile_save_short">Save</string>
+    <string name="edit_profile_save_button">Save changes</string>
+    <string name="edit_profile_change_photo">Change profile photo</string>
+    <string name="avatar_picker_title">Profile photo</string>
+    <string name="avatar_take_photo">Take photo</string>
+    <string name="avatar_choose_gallery">Choose from gallery</string>
+    <string name="avatar_remove_photo">Remove current photo</string>
+    <string name="err_avatar_unsupported_type">Only JPG and PNG images are supported</string>
+    <string name="err_avatar_too_large">Image must be smaller than 5 MB</string>
+    <string name="err_avatar_decode_failed">Could not read selected image. Please try another photo</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_about_title">About</string>
+    <string name="settings_version_format">App version %1$s</string>
+    <string name="rank_info_title">Ranks &amp; Perks</string>
+    <string name="rank_info_subtitle">Your current points: %1$d. Earn points from approved restrooms, ratings, and reports.</string>
+    <string name="rank_current_label">%1$s (Current)</string>
+    <string name="rank_min_points_format">%1$d+ pts</string>
+    <string name="rank_perk_explorer">Browse map, rate &amp; report restrooms</string>
+    <string name="rank_perk_contributor">Submit new locations &amp; photos</string>
+    <string name="rank_perk_trusted">Unlocks Community Review Queue &amp; voting</string>
+    <string name="rank_perk_guardian">Top contributor badge &amp; priority review flair</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">Map</string>
     <string name="nav_add">Add</string>

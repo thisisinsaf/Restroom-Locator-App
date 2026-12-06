@@ -61,6 +61,40 @@
     <string name="profile_resend_verification">পুনরায় পাঠান</string>
     <string name="cd_back">পেছনে যান</string>
 
+    <!-- Profile, Edit Profile, Avatar Picker, Settings, Rank Info (Phase 3) -->
+    <string name="profile_rank_points_next">%1$s • %2$d / %3$d পয়েন্ট</string>
+    <string name="profile_rank_points_max">%1$s • %2$d পয়েন্ট</string>
+    <string name="stat_added">যোগ করা</string>
+    <string name="stat_approved">অনুমোদিত</string>
+    <string name="stat_ratings">রেটিং</string>
+    <string name="stat_reports">রিপোর্ট</string>
+    <string name="profile_edit_button">প্রোফাইল সম্পাদনা</string>
+    <string name="profile_rank_info_button">র‍্যাংক তথ্য</string>
+    <string name="profile_contributions_title">আমার অবদানসমূহ</string>
+    <string name="profile_contributions_empty">এখনো কোনো রেস্টরুম যোগ করা হয়নি। পয়েন্ট অর্জন করতে নতুন রেস্টরুম যোগ করুন!</string>
+    <string name="edit_profile_title">প্রোফাইল সম্পাদনা</string>
+    <string name="edit_profile_save_short">সংরক্ষণ</string>
+    <string name="edit_profile_save_button">পরিবর্তন সংরক্ষণ করুন</string>
+    <string name="edit_profile_change_photo">প্রোফাইল ছবি পরিবর্তন করুন</string>
+    <string name="avatar_picker_title">প্রোফাইল ছবি</string>
+    <string name="avatar_take_photo">ছবি তুলুন</string>
+    <string name="avatar_choose_gallery">গ্যালারি থেকে বেছে নিন</string>
+    <string name="avatar_remove_photo">বর্তমান ছবি মুছুন</string>
+    <string name="err_avatar_unsupported_type">শুধুমাত্র JPG এবং PNG ছবি সমর্থিত</string>
+    <string name="err_avatar_too_large">ছবির আকার ৫ এমবি-এর কম হতে হবে</string>
+    <string name="err_avatar_decode_failed">নির্বাচিত ছবি পড়া যায়নি। অনুগ্রহ করে অন্য ছবি চেষ্টা করুন</string>
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_about_title">অ্যাপ সম্পর্কে</string>
+    <string name="settings_version_format">অ্যাপ সংস্করণ %1$s</string>
+    <string name="rank_info_title">র‍্যাংক ও সুবিধা</string>
+    <string name="rank_info_subtitle">আপনার বর্তমান পয়েন্ট: %1$d। অনুমোদিত রেস্টরুম, রেটিং এবং রিপোর্টের মাধ্যমে পয়েন্ট অর্জন করুন।</string>
+    <string name="rank_current_label">%1$s (বর্তমান)</string>
+    <string name="rank_min_points_format">%1$d+ পয়েন্ট</string>
+    <string name="rank_perk_explorer">ম্যাপ দেখুন, রেটিং ও রিপোর্ট করুন</string>
+    <string name="rank_perk_contributor">নতুন রেস্টরুম ও ছবি জমা দিন</string>
+    <string name="rank_perk_trusted">কমিউনিটি রিভিউ কিউ ও ভোটিং আনলক হয়</string>
+    <string name="rank_perk_guardian">শীর্ষ অবদানকারী ব্যাজ ও বিশেষ স্বীকৃতি</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">ম্যাপ</string>
     <string name="nav_add">যোগ করুন</string>

@@ -67,6 +67,7 @@ class LocalDevAuthStore @Inject constructor(
             name = name.trim(),
             email = if (identifier is AuthIdentifier.Email) identifier.normalized else "",
             phone = if (identifier is AuthIdentifier.BangladeshPhone) identifier.normalized else null,
+            avatarUrl = null,
             passwordHash = hashPassword(uid, password),
             createdAt = now
         )
@@ -99,6 +100,39 @@ class LocalDevAuthStore @Inject constructor(
         return AppResult.Success(record.toUser())
     }
 
+    suspend fun updateUserProfile(uid: String, name: String): AppResult<Unit> {
+        val prefs = dataStore.data.first()
+        val accounts = parseAccounts(prefs[Keys.DEV_ACCOUNTS_JSON]).toMutableList()
+        val index = accounts.indexOfFirst { it.uid == uid }
+        if (index == -1) return AppResult.Error(AuthErrorMapper.GENERIC_ERROR_MESSAGE)
+
+        accounts[index] = accounts[index].copy(name = name.trim())
+        dataStore.edit { editable ->
+            editable[Keys.DEV_ACCOUNTS_JSON] = serializeAccounts(accounts)
+        }
+        return AppResult.Success(Unit)
+    }
+
+    suspend fun updateAvatarUrl(uid: String, avatarUrl: String?): AppResult<Unit> {
+        val prefs = dataStore.data.first()
+        val accounts = parseAccounts(prefs[Keys.DEV_ACCOUNTS_JSON]).toMutableList()
+        val index = accounts.indexOfFirst { it.uid == uid }
+        if (index == -1) return AppResult.Error(AuthErrorMapper.GENERIC_ERROR_MESSAGE)
+
+        accounts[index] = accounts[index].copy(avatarUrl = avatarUrl)
+        dataStore.edit { editable ->
+            editable[Keys.DEV_ACCOUNTS_JSON] = serializeAccounts(accounts)
+        }
+        return AppResult.Success(Unit)
+    }
+
+    fun observeDevUser(uid: String): Flow<User?> =
+        dataStore.data
+            .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+            .map { prefs ->
+                parseAccounts(prefs[Keys.DEV_ACCOUNTS_JSON]).firstOrNull { it.uid == uid }?.toUser()
+            }
+
     suspend fun clearActiveSession() {
         dataStore.edit { editable ->
             editable.remove(Keys.ACTIVE_DEV_UID)
@@ -111,6 +145,7 @@ class LocalDevAuthStore @Inject constructor(
         val name: String,
         val email: String,
         val phone: String?,
+        val avatarUrl: String?,
         val passwordHash: String,
         val createdAt: Long
     ) {
@@ -119,6 +154,7 @@ class LocalDevAuthStore @Inject constructor(
             name = name,
             email = email,
             phone = phone,
+            avatarUrl = avatarUrl,
             points = 0,
             rank = RankLevel.EXPLORER,
             role = UserRole.USER,
@@ -142,6 +178,7 @@ class LocalDevAuthStore @Inject constructor(
                             name = obj.getString("name"),
                             email = obj.optString("email", ""),
                             phone = obj.optString("phone", "").ifBlank { null },
+                            avatarUrl = obj.optString("avatarUrl", "").ifBlank { null },
                             passwordHash = obj.getString("passwordHash"),
                             createdAt = obj.optLong("createdAt", 0L)
                         )
@@ -161,6 +198,7 @@ class LocalDevAuthStore @Inject constructor(
                     put("name", acc.name)
                     put("email", acc.email)
                     put("phone", acc.phone.orEmpty())
+                    put("avatarUrl", acc.avatarUrl.orEmpty())
                     put("passwordHash", acc.passwordHash)
                     put("createdAt", acc.createdAt)
                 }
