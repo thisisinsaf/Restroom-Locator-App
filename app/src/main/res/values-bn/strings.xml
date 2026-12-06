@@ -173,6 +173,28 @@
     <string name="err_loc_category_required">অনুগ্রহ করে একটি ধরন নির্বাচন করুন</string>
     <string name="err_loc_coords_invalid">স্থানাঙ্ক সঠিক সীমার মধ্যে নয়</string>
 
+    <!-- Rate & Report (Phase 6) -->
+    <string name="rate_dialog_title">এই রেস্টরুমে রেটিং দিন</string>
+    <string name="rate_existing_notice">আপনি ইতিমধ্যে %1$d স্টার দিয়েছেন। পুনরায় জমা দিলে এটি আপডেট হবে।</string>
+    <string name="cd_rate_stars">৫-এর মধ্যে %1$d স্টার দিন</string>
+    <string name="rate_comment_label">মন্তব্য (ঐচ্ছিক)</string>
+    <string name="rate_comment_placeholder">পরিচ্ছন্নতা, পানি, আলো…</string>
+    <string name="rate_submit_button">জমা দিন</string>
+    <string name="rate_update_button">আপডেট করুন</string>
+    <string name="report_screen_title">সমস্যা রিপোর্ট করুন</string>
+    <string name="report_select_issue_label">সমস্যার ধরন নির্বাচন করুন *</string>
+    <string name="report_type_dirty">অপরিষ্কার / অস্বাস্থ্যকর</string>
+    <string name="report_type_closed">বন্ধ (স্থায়ী বা সাময়িক)</string>
+    <string name="report_type_unsafe">অনিরাপদ এলাকা</string>
+    <string name="report_type_wrong_info">ভুল তথ্য বা অবস্থান</string>
+    <string name="report_type_other">অন্যান্য</string>
+    <string name="report_description_label">বিবরণ</string>
+    <string name="report_description_placeholder">রিভিউয়ারদের জন্য বিস্তারিত লিখুন…</string>
+    <string name="err_report_description_required">অন্যান্য নির্বাচন করলে বিবরণ লেখা আবশ্যক</string>
+    <string name="report_submit_button">রিপোর্ট জমা দিন</string>
+    <string name="report_success_title">রিপোর্ট জমা হয়েছে</string>
+    <string name="report_success_body">সঠিক ও নিরাপদ তথ্য বজায় রাখতে সাহায্য করার জন্য ধন্যবাদ।</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">ম্যাপ</string>
     <string name="nav_add">যোগ করুন</string>

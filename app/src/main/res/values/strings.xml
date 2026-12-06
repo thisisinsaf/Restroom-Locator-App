@@ -173,6 +173,28 @@
     <string name="err_loc_category_required">Please select a category</string>
     <string name="err_loc_coords_invalid">Coordinates are out of valid range</string>
 
+    <!-- Rate & Report (Phase 6) -->
+    <string name="rate_dialog_title">Rate this restroom</string>
+    <string name="rate_existing_notice">You rated this %1$d stars. Submitting will update your rating.</string>
+    <string name="cd_rate_stars">Rate %1$d out of 5 stars</string>
+    <string name="rate_comment_label">Comment (optional)</string>
+    <string name="rate_comment_placeholder">Cleanliness, supplies, lighting…</string>
+    <string name="rate_submit_button">Submit</string>
+    <string name="rate_update_button">Update</string>
+    <string name="report_screen_title">Report an issue</string>
+    <string name="report_select_issue_label">Select issue type *</string>
+    <string name="report_type_dirty">Dirty / unhygienic</string>
+    <string name="report_type_closed">Closed permanently or temporarily</string>
+    <string name="report_type_unsafe">Unsafe area</string>
+    <string name="report_type_wrong_info">Wrong information or location</string>
+    <string name="report_type_other">Other</string>
+    <string name="report_description_label">Description</string>
+    <string name="report_description_placeholder">Add helpful details for reviewers…</string>
+    <string name="err_report_description_required">Please describe the issue when selecting Other</string>
+    <string name="report_submit_button">Submit report</string>
+    <string name="report_success_title">Report submitted</string>
+    <string name="report_success_body">Thank you for helping keep restroom information accurate and safe.</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">Map</string>
     <string name="nav_add">Add</string>

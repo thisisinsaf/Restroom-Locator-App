@@ -14,11 +14,22 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+data class RateDialogUiState(
+    val locationId: String = "",
+    val locationName: String = "",
+    val selectedStars: Int = 0,
+    val existingStars: Int? = null,
+    val comment: String = "",
+    val isSubmitting: Boolean = false,
+    val errorMessage: String? = null
+)
 
 data class MapDashboardUiState(
     val isLoading: Boolean = true,
@@ -44,6 +55,12 @@ class MapDashboardViewModel @Inject constructor(
     private val userCoords = MutableStateFlow<Pair<Double, Double>?>(null)
     private val routeState = MutableStateFlow<Triple<WalkingRoute?, Boolean, String?>>(Triple(null, false, null))
 
+    private val _rateDialogState = MutableStateFlow<RateDialogUiState?>(null)
+    val rateDialogState: StateFlow<RateDialogUiState?> = _rateDialogState.asStateFlow()
+
+    private val _ratingSavedEvent = MutableStateFlow(false)
+    val ratingSavedEvent: StateFlow<Boolean> = _ratingSavedEvent.asStateFlow()
+
     private val approvedLocationsFlow = locationRepository.observeApprovedLocations()
 
     val uiState: StateFlow<MapDashboardUiState> =
@@ -66,7 +83,9 @@ class MapDashboardViewModel @Inject constructor(
             val routeTriple = values[5] as Triple<WalkingRoute?, Boolean, String?>
 
             val filtered = MapFilterEngine.filterApproved(allApproved, filter)
-            val selected = selectedId?.let { id -> filtered.firstOrNull { it.id == id } ?: allApproved.firstOrNull { it.id == id } }
+            val selected = selectedId?.let { id ->
+                filtered.firstOrNull { it.id == id } ?: allApproved.firstOrNull { it.id == id }
+            }
 
             MapDashboardUiState(
                 isLoading = false,
@@ -117,10 +136,6 @@ class MapDashboardViewModel @Inject constructor(
         userCoords.value = lat to lng
     }
 
-    /**
-     * Finds the nearest approved restroom from current GPS (or Dhaka default center if denied),
-     * selects it, and returns it so the map can fly to its coordinates.
-     */
     fun selectNearestRestroom(): RestroomLocation? {
         val current = uiState.value
         val originLat = current.userLat ?: GeoUtils.DEFAULT_DHAKA_LAT
@@ -146,17 +161,74 @@ class MapDashboardViewModel @Inject constructor(
                     destLng = destination.lng
                 )
             ) {
-                is AppResult.Success -> {
-                    routeState.value = Triple(result.data, false, null)
-                }
-                is AppResult.Error -> {
-                    routeState.value = Triple(null, false, result.message)
-                }
+                is AppResult.Success -> routeState.value = Triple(result.data, false, null)
+                is AppResult.Error -> routeState.value = Triple(null, false, result.message)
             }
         }
     }
 
     fun clearWalkingRoute() {
         routeState.value = Triple(null, false, null)
+    }
+
+    // --- Phase 6: Rating Sheet ---
+    fun openRateSheet(location: RestroomLocation, userId: String) {
+        _rateDialogState.value = RateDialogUiState(
+            locationId = location.id,
+            locationName = location.name
+        )
+        viewModelScope.launch {
+            val existing = locationRepository.getUserRating(location.id, userId)
+            if (existing != null) {
+                _rateDialogState.update { current ->
+                    current?.copy(
+                        selectedStars = existing.stars,
+                        existingStars = existing.stars,
+                        comment = existing.comment
+                    )
+                }
+            }
+        }
+    }
+
+    fun onRateStarsSelected(stars: Int) {
+        _rateDialogState.update { it?.copy(selectedStars = stars.coerceIn(1, 5), errorMessage = null) }
+    }
+
+    fun onRateCommentChanged(comment: String) {
+        _rateDialogState.update { it?.copy(comment = comment, errorMessage = null) }
+    }
+
+    fun submitRating(userId: String) {
+        val state = _rateDialogState.value ?: return
+        if (state.isSubmitting || state.selectedStars !in 1..5) return
+
+        viewModelScope.launch {
+            _rateDialogState.update { it?.copy(isSubmitting = true, errorMessage = null) }
+            when (
+                val result = locationRepository.submitOrUpdateRating(
+                    locationId = state.locationId,
+                    uid = userId,
+                    stars = state.selectedStars,
+                    comment = state.comment
+                )
+            ) {
+                is AppResult.Success -> {
+                    _rateDialogState.value = null
+                    _ratingSavedEvent.value = true
+                }
+                is AppResult.Error -> {
+                    _rateDialogState.update { it?.copy(isSubmitting = false, errorMessage = result.message) }
+                }
+            }
+        }
+    }
+
+    fun dismissRateSheet() {
+        _rateDialogState.value = null
+    }
+
+    fun consumeRatingSavedEvent() {
+        _ratingSavedEvent.value = false
     }
 }

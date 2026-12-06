@@ -35,11 +35,14 @@ import com.restroomfinder.app.ui.auth.SplashScreen
 import com.restroomfinder.app.ui.components.RestroomEmptyView
 import com.restroomfinder.app.ui.map.MapDashboardScreen
 import com.restroomfinder.app.ui.map.MapDashboardViewModel
+import com.restroomfinder.app.ui.map.RateLocationSheet
 import com.restroomfinder.app.ui.profile.EditProfileScreen
 import com.restroomfinder.app.ui.profile.ProfileScreen
 import com.restroomfinder.app.ui.profile.ProfileViewModel
 import com.restroomfinder.app.ui.profile.RankInfoScreen
 import com.restroomfinder.app.ui.profile.SettingsScreen
+import com.restroomfinder.app.ui.report.ReportScreen
+import com.restroomfinder.app.ui.report.ReportViewModel
 
 object RouteGuard {
     private val publicRoutes = setOf(
@@ -232,7 +235,9 @@ fun RestroomAppScaffold(
             composable(Routes.MAP) {
                 val mapViewModel: MapDashboardViewModel = hiltViewModel()
                 val mapUiState by mapViewModel.uiState.collectAsStateWithLifecycle()
+                val rateDialogState by mapViewModel.rateDialogState.collectAsStateWithLifecycle()
                 val isGuest = sessionState is SessionState.Guest
+                val authedUser = (sessionState as? SessionState.Authenticated)?.user
 
                 MapDashboardScreen(
                     uiState = mapUiState,
@@ -247,13 +252,51 @@ fun RestroomAppScaffold(
                     onDirectionsClick = mapViewModel::loadInAppWalkingRoute,
                     onClearRoute = mapViewModel::clearWalkingRoute,
                     onLoginClick = { navController.navigate(Routes.LOGIN) },
-                    onRateClick = {
-                        if (isGuest) navController.navigate(Routes.LOGIN)
+                    onRateClick = { loc ->
+                        if (authedUser == null) {
+                            navController.navigate(Routes.LOGIN)
+                        } else {
+                            mapViewModel.openRateSheet(loc, authedUser.uid)
+                        }
                     },
-                    onReportClick = {
-                        if (isGuest) navController.navigate(Routes.LOGIN)
+                    onReportClick = { loc ->
+                        if (authedUser == null) {
+                            navController.navigate(Routes.LOGIN)
+                        } else {
+                            mapViewModel.selectLocation(null)
+                            navController.navigate("report_location/${loc.id}")
+                        }
                     }
                 )
+
+                val activeRateState = rateDialogState
+                if (activeRateState != null && authedUser != null) {
+                    RateLocationSheet(
+                        state = activeRateState,
+                        onStarsSelected = mapViewModel::onRateStarsSelected,
+                        onCommentChanged = mapViewModel::onRateCommentChanged,
+                        onSubmitClick = { mapViewModel.submitRating(authedUser.uid) },
+                        onDismiss = mapViewModel::dismissRateSheet
+                    )
+                }
+            }
+
+            composable(Routes.REPORT_LOCATION) { entry ->
+                if (sessionState is SessionState.Authenticated) {
+                    val locationId = entry.arguments?.getString("locationId").orEmpty()
+                    val reportViewModel: ReportViewModel = hiltViewModel()
+                    val reportState by reportViewModel.uiState.collectAsStateWithLifecycle()
+
+                    ReportScreen(
+                        state = reportState,
+                        onIssueTypeSelected = reportViewModel::onIssueTypeSelected,
+                        onDescriptionChanged = reportViewModel::onDescriptionChanged,
+                        onSubmitClick = {
+                            reportViewModel.submitReport(locationId, sessionState.user.uid)
+                        },
+                        onBackClick = { navController.popBackStack() }
+                    )
+                }
             }
 
             composable(Routes.ADD_LOCATION) {
