@@ -1,16 +1,11 @@
 package com.restroomfinder.app.ui.navigation
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -18,10 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -37,8 +30,9 @@ import com.restroomfinder.app.ui.auth.ForgotPasswordScreen
 import com.restroomfinder.app.ui.auth.LoginScreen
 import com.restroomfinder.app.ui.auth.RegisterScreen
 import com.restroomfinder.app.ui.auth.SplashScreen
-import com.restroomfinder.app.ui.components.AppTextButton
 import com.restroomfinder.app.ui.components.RestroomEmptyView
+import com.restroomfinder.app.ui.map.MapDashboardScreen
+import com.restroomfinder.app.ui.map.MapDashboardViewModel
 import com.restroomfinder.app.ui.profile.EditProfileScreen
 import com.restroomfinder.app.ui.profile.ProfileScreen
 import com.restroomfinder.app.ui.profile.ProfileViewModel
@@ -234,9 +228,29 @@ fun RestroomAppScaffold(
             }
 
             composable(Routes.MAP) {
-                MapShellScreen(
-                    isGuest = sessionState is SessionState.Guest,
-                    onLoginClick = { navController.navigate(Routes.LOGIN) }
+                val mapViewModel: MapDashboardViewModel = hiltViewModel()
+                val mapUiState by mapViewModel.uiState.collectAsStateWithLifecycle()
+                val isGuest = sessionState is SessionState.Guest
+
+                MapDashboardScreen(
+                    uiState = mapUiState,
+                    isGuest = isGuest,
+                    onSearchQueryChanged = mapViewModel::onSearchQueryChanged,
+                    onToggleFemaleFilter = mapViewModel::toggleFemaleFilter,
+                    onToggleAccessibleFilter = mapViewModel::toggleAccessibleFilter,
+                    onStyleSelected = mapViewModel::setMapStyle,
+                    onSelectLocation = mapViewModel::selectLocation,
+                    onSelectNearest = mapViewModel::selectNearestRestroom,
+                    onUserLocationUpdated = mapViewModel::updateUserLocation,
+                    onDirectionsClick = mapViewModel::loadInAppWalkingRoute,
+                    onClearRoute = mapViewModel::clearWalkingRoute,
+                    onLoginClick = { navController.navigate(Routes.LOGIN) },
+                    onRateClick = {
+                        if (isGuest) navController.navigate(Routes.LOGIN)
+                    },
+                    onReportClick = {
+                        if (isGuest) navController.navigate(Routes.LOGIN)
+                    }
                 )
             }
 
@@ -337,60 +351,6 @@ fun RestroomAppScaffold(
                 }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MapShellScreen(
-    isGuest: Boolean,
-    onLoginClick: () -> Unit
-) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = {
-                Text(
-                    text = stringResource(R.string.shell_map_title),
-                    style = MaterialTheme.typography.titleMedium
-                )
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface
-            )
-        )
-
-        if (isGuest) {
-            Surface(
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.guest_banner_message),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
-                    AppTextButton(
-                        text = stringResource(R.string.auth_login_button),
-                        onClick = onLoginClick
-                    )
-                }
-            }
-        }
-
-        RestroomEmptyView(message = stringResource(R.string.shell_map_desc))
     }
 }
 

@@ -2,8 +2,10 @@ package com.restroomfinder.app.di
 
 import com.restroomfinder.app.data.local.ThemePreferencesRepositoryImpl
 import com.restroomfinder.app.data.repository.AuthRepositoryImpl
+import com.restroomfinder.app.data.repository.LocationRepositoryImpl
 import com.restroomfinder.app.data.repository.UserRepositoryImpl
 import com.restroomfinder.app.domain.repository.AuthRepository
+import com.restroomfinder.app.domain.repository.LocationRepository
 import com.restroomfinder.app.domain.repository.ThemePreferencesRepository
 import com.restroomfinder.app.domain.repository.UserRepository
 import dagger.Binds
@@ -33,4 +35,10 @@ abstract class PreferencesModule {
     abstract fun bindUserRepository(
         impl: UserRepositoryImpl
     ): UserRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLocationRepository(
+        impl: LocationRepositoryImpl
+    ): LocationRepository
 }

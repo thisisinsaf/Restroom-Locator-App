@@ -95,6 +95,46 @@
     <string name="rank_perk_trusted">Unlocks Community Review Queue &amp; voting</string>
     <string name="rank_perk_guardian">Top contributor badge &amp; priority review flair</string>
 
+    <!-- Map Dashboard, Style Picker & Location Detail (Phase 4) -->
+    <string name="map_search_hint">Search restrooms or area</string>
+    <string name="map_clear_search">Clear search</string>
+    <string name="filter_female">Female</string>
+    <string name="filter_accessible">Accessible</string>
+    <string name="map_style_title">Map style</string>
+    <string name="map_style_streets">Streets</string>
+    <string name="map_style_satellite">Satellite</string>
+    <string name="map_my_location">My location</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_nearest_restroom">Nearest restroom</string>
+    <string name="map_permission_title">Location permission</string>
+    <string name="map_permission_rationale">Your location helps show nearby verified restrooms and calculate walking directions.</string>
+    <string name="map_allow_location">Allow</string>
+    <string name="map_location_denied_banner">Location off • Showing Dhaka area</string>
+    <string name="map_active_route_banner">Walking route: %1$s • %2$d min</string>
+    <string name="map_clear_route">Clear route</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="detail_no_photos">No photos added yet</string>
+    <string name="detail_no_ratings">No ratings yet</string>
+    <string name="detail_distance_walk_format">%1$s • %2$d min walk</string>
+    <string name="detail_features_format">Features: %1$s</string>
+    <string name="detail_directions_note_format">Directions note: %1$s</string>
+    <string name="detail_directions_button">Walking directions</string>
+    <string name="detail_rate_button">Rate</string>
+    <string name="detail_rate_locked">Rate 🔒</string>
+    <string name="detail_report_button">Report</string>
+    <string name="detail_report_locked">Report 🔒</string>
+    <string name="detail_guest_lock_hint">Log in to rate or report restrooms</string>
+    <string name="gender_male">Male</string>
+    <string name="gender_female">Female</string>
+    <string name="gender_unisex">Unisex</string>
+    <string name="gender_family">Family</string>
+    <string name="acc_wheelchair">Wheelchair access</string>
+    <string name="acc_step_free">Step-free entrance</string>
+    <string name="acc_grab_bars">Grab bars</string>
+    <string name="acc_wide_door">Wide door</string>
+    <string name="acc_stall">Accessible stall</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">Map</string>
     <string name="nav_add">Add</string>

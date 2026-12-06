@@ -95,6 +95,46 @@
     <string name="rank_perk_trusted">কমিউনিটি রিভিউ কিউ ও ভোটিং আনলক হয়</string>
     <string name="rank_perk_guardian">শীর্ষ অবদানকারী ব্যাজ ও বিশেষ স্বীকৃতি</string>
 
+    <!-- Map Dashboard, Style Picker & Location Detail (Phase 4) -->
+    <string name="map_search_hint">রেস্টরুম বা এলাকা খুঁজুন</string>
+    <string name="map_clear_search">খোঁজা মুছুন</string>
+    <string name="filter_female">মহিলা</string>
+    <string name="filter_accessible">বিশেষ চাহিদা</string>
+    <string name="map_style_title">ম্যাপের ধরন</string>
+    <string name="map_style_streets">স্ট্রিট ম্যাপ</string>
+    <string name="map_style_satellite">স্যাটেলাইট</string>
+    <string name="map_my_location">আমার অবস্থান</string>
+    <string name="map_zoom_in">জুম ইন</string>
+    <string name="map_zoom_out">জুম আউট</string>
+    <string name="map_nearest_restroom">নিকটতম রেস্টরুম</string>
+    <string name="map_permission_title">লোকেশন অনুমতি</string>
+    <string name="map_permission_rationale">আপনার আশেপাশের যাচাইকৃত রেস্টরুম ও হাঁটার পথ দেখাতে লোকেশন অনুমতি প্রয়োজন।</string>
+    <string name="map_allow_location">অনুমতি দিন</string>
+    <string name="map_location_denied_banner">লোকেশন বন্ধ • ঢাকা এলাকা দেখানো হচ্ছে</string>
+    <string name="map_active_route_banner">হাঁটার পথ: %1$s • %2$d মিনিট</string>
+    <string name="map_clear_route">রুট মুছুন</string>
+    <string name="common_cancel">বাতিল</string>
+    <string name="detail_no_photos">এখনো কোনো ছবি যোগ করা হয়নি</string>
+    <string name="detail_no_ratings">এখনো রেটিং নেই</string>
+    <string name="detail_distance_walk_format">%1$s • %2$d মিনিট হাঁটা</string>
+    <string name="detail_features_format">সুবিধা: %1$s</string>
+    <string name="detail_directions_note_format">দিকনির্দেশনা নোট: %1$s</string>
+    <string name="detail_directions_button">হাঁটার দিকনির্দেশনা</string>
+    <string name="detail_rate_button">রেটিং দিন</string>
+    <string name="detail_rate_locked">রেটিং 🔒</string>
+    <string name="detail_report_button">রিপোর্ট করুন</string>
+    <string name="detail_report_locked">রিপোর্ট 🔒</string>
+    <string name="detail_guest_lock_hint">রেটিং বা রিপোর্ট করতে লগ ইন করুন</string>
+    <string name="gender_male">পুরুষ</string>
+    <string name="gender_female">মহিলা</string>
+    <string name="gender_unisex">সবার জন্য</string>
+    <string name="gender_family">পরিবার</string>
+    <string name="acc_wheelchair">হুইলচেয়ার সুবিধা</string>
+    <string name="acc_step_free">সিঁড়িবিহীন প্রবেশপথ</string>
+    <string name="acc_grab_bars">ধরার বার</string>
+    <string name="acc_wide_door">প্রশস্ত দরজা</string>
+    <string name="acc_stall">বিশেষ টয়লেট স্টল</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">ম্যাপ</string>
     <string name="nav_add">যোগ করুন</string>

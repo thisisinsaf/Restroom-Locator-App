@@ -10,8 +10,12 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    // Phase 2: Users collection — users can create/read/edit their own profile,
-    // but CANNOT set privileged roles or mutate server-managed points/ranks/stats.
+    function isReviewer() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['reviewer', 'admin'];
+    }
+
+    // Phase 2 & 3: Users collection
     match /users/{uid} {
       allow read: if isSignedIn();
 
@@ -32,7 +36,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Default deny for collections implemented in Phases 4-9
+    // Phase 4: Locations collection — ONLY approved locations are publicly readable.
+    // Pending/rejected locations are readable only by reviewers or the original submitter.
+    match /locations/{locationId} {
+      allow read: if resource.data.status == 'approved'
+        || (isSignedIn() && resource.data.submittedBy == request.auth.uid)
+        || isReviewer();
+
+      // Client writes hardened in Phases 5-7
+      allow write: if false;
+    }
+
+    // Default deny for remaining collections
     match /{document=**} {
       allow read, write: if false;
     }
