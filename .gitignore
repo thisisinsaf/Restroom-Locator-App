@@ -1,0 +1,25 @@
+# Gradle & Build
+.gradle/
+build/
+app/build/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Secrets & Local Config (NEVER COMMIT)
+local.properties
+app/google-services.json
+firebase/.env
+firebase/functions/node_modules/
+firebase/functions/lib/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/

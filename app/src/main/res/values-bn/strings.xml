@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">রেস্টরুম ফাইন্ডার</string>
+    <string name="phase0_title">কমিউনিটি রেস্টরুম ফাইন্ডার</string>
+    <string name="phase0_subtitle">ফেজ ০ সেটআপ সম্পন্ন</string>
+    <string name="status_hilt_ready">হিল্ট ডিআই: সক্রিয়</string>
+    <string name="status_firebase_ready">ফায়ারবেস: প্রস্তুত</string>
+    <string name="status_firebase_emulator">ফায়ারবেস: এমুলেটর মোড (%1$s)</string>
+    <string name="status_firebase_pending">ফায়ারবেস: app/google-services.json যোগ করুন</string>
+</resources>

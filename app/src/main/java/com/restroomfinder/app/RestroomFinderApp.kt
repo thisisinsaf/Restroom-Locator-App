@@ -1,0 +1,53 @@
+package com.restroomfinder.app
+
+import android.app.Application
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseOptions
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.functions.FirebaseFunctions
+import com.google.firebase.storage.FirebaseStorage
+import dagger.hilt.android.HiltAndroidApp
+
+@HiltAndroidApp
+class RestroomFinderApp : Application() {
+
+    var isFirebaseInitialized: Boolean = false
+        private set
+
+    var isUsingEmulator: Boolean = false
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        initFirebase()
+    }
+
+    private fun initFirebase() {
+        val existing = FirebaseApp.getApps(this).firstOrNull()
+        val app = existing ?: FirebaseApp.initializeApp(this) ?: if (BuildConfig.USE_FIREBASE_EMULATOR) {
+            // Allow running against the local Firebase Emulator Suite before google-services.json is added
+            val options = FirebaseOptions.Builder()
+                .setApplicationId("1:000000000000:android:restroomfinderdev")
+                .setApiKey("demo-emulator-api-key")
+                .setProjectId("demo-restroom-finder")
+                .setStorageBucket("demo-restroom-finder.appspot.com")
+                .build()
+            FirebaseApp.initializeApp(this, options)
+        } else {
+            null
+        }
+
+        if (app != null) {
+            isFirebaseInitialized = true
+            if (BuildConfig.DEBUG && BuildConfig.USE_FIREBASE_EMULATOR) {
+                val host = BuildConfig.FIREBASE_EMULATOR_HOST
+                FirebaseAuth.getInstance().useEmulator(host, 9099)
+                FirebaseFirestore.getInstance().useEmulator(host, 8080)
+                FirebaseFunctions.getInstance().useEmulator(host, 5001)
+                FirebaseStorage.getInstance().useEmulator(host, 9199)
+                isUsingEmulator = true
+            }
+        }
+    }
+}

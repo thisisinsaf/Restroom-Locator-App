@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Restroom Finder</string>
+    <string name="phase0_title">Community Restroom Finder</string>
+    <string name="phase0_subtitle">Phase 0 Setup Ready</string>
+    <string name="status_hilt_ready">Hilt DI: Active</string>
+    <string name="status_firebase_ready">Firebase: Initialized</string>
+    <string name="status_firebase_emulator">Firebase: Emulator Mode (%1$s)</string>
+    <string name="status_firebase_pending">Firebase: Add app/google-services.json</string>
+</resources>

@@ -1,0 +1,9 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Phase 0 starter rules — hardened in Phase 3 & Phase 5
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
