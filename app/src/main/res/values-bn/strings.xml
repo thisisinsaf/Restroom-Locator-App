@@ -1,9 +1,44 @@
 <resources>
     <string name="app_name">রেস্টরুম ফাইন্ডার</string>
-    <string name="phase0_title">কমিউনিটি রেস্টরুম ফাইন্ডার</string>
-    <string name="phase0_subtitle">ফেজ ০ সেটআপ সম্পন্ন</string>
-    <string name="status_hilt_ready">হিল্ট ডিআই: সক্রিয়</string>
-    <string name="status_firebase_ready">ফায়ারবেস: প্রস্তুত</string>
-    <string name="status_firebase_emulator">ফায়ারবেস: এমুলেটর মোড (%1$s)</string>
-    <string name="status_firebase_pending">ফায়ারবেস: app/google-services.json যোগ করুন</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_map">ম্যাপ</string>
+    <string name="nav_add">যোগ করুন</string>
+    <string name="nav_review">রিভিউ</string>
+    <string name="nav_alerts">বিজ্ঞপ্তি</string>
+    <string name="nav_profile">প্রোফাইল</string>
+    <string name="cd_unread_notifications">%1$dটি অপঠিত বিজ্ঞপ্তি</string>
+
+    <!-- Common Components -->
+    <string name="common_loading">লোড হচ্ছে…</string>
+    <string name="common_retry">আবার চেষ্টা করুন</string>
+    <string name="common_show_password">পাসওয়ার্ড দেখুন</string>
+    <string name="common_hide_password">পাসওয়ার্ড লুকান</string>
+    <string name="status_pending">অপেক্ষমাণ</string>
+    <string name="status_approved">অনুমোদিত</string>
+    <string name="status_rejected">বাতিল</string>
+
+    <!-- Theme Settings -->
+    <string name="theme_section_title">থিম পছন্দ</string>
+    <string name="theme_light">লাইট মোড</string>
+    <string name="theme_dark">ডার্ক মোড</string>
+    <string name="theme_system">সিস্টেম ডিফল্ট</string>
+    <string name="theme_persisted_hint">ডাটাস্টোরে সংরক্ষিত — অ্যাপ পুনরায় চালু করলেও বহাল থাকে।</string>
+
+    <!-- Phase 1 Shell Placeholders -->
+    <string name="shell_map_title">ম্যাপবক্স ড্যাশবোর্ড</string>
+    <string name="shell_map_desc">ম্যাপবক্স কম্পোজ ম্যাপ, ক্লাস্টারিং এবং হাঁটার পথের নির্দেশনা ফেজ ৪ ও ফেজ ১০-এ যুক্ত হবে।</string>
+    <string name="shell_add_title">রেস্টরুম যোগ করুন</string>
+    <string name="shell_add_desc">নতুন রেস্টরুম জমা দেওয়ার ফর্ম এবং অফলাইন ড্রাফট ফেজ ৫-এ যুক্ত হবে।</string>
+    <string name="shell_review_title">কমিউনিটি রিভিউ কিউ</string>
+    <string name="shell_review_desc">২ জন ভিন্ন রিভিউয়ারের ভোটিং সিস্টেম ফেজ ৭-এ যুক্ত হবে।</string>
+    <string name="shell_alerts_title">বিজ্ঞপ্তিসমূহ</string>
+    <string name="shell_alerts_desc">রিভিউ টাস্ক এবং অনুমোদন/বাতিলের বিজ্ঞপ্তি ফেজ ৮-এ যুক্ত হবে।</string>
+    <string name="shell_profile_title">প্রোফাইল ও থিম সেটিংস</string>
+    <string name="shell_components_preview">কমন কম্পোনেন্ট প্রিভিউ</string>
+    <string name="sample_field_label">নমুনা টেক্সট ফিল্ড</string>
+    <string name="sample_field_placeholder">লিখে পরীক্ষা করুন…</string>
+    <string name="sample_field_error">এই ঘরটি খালি রাখা যাবে না</string>
+    <string name="sample_primary_action">প্রাথমিক বাটন</string>
+    <string name="sample_secondary_action">দ্বিতীয় বাটন</string>
 </resources>

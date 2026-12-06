@@ -30,11 +30,12 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val mapsApiKey = localProps.getProperty("MAPS_API_KEY", "")
+        val mapboxAccessToken = localProps.getProperty("MAPBOX_ACCESS_TOKEN", "")
         val useEmulator = localProps.getProperty("USE_FIREBASE_EMULATOR", "true").toBoolean()
         val emulatorHost = localProps.getProperty("FIREBASE_EMULATOR_HOST", "10.0.2.2")
 
-        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        resValue("string", "mapbox_access_token", mapboxAccessToken)
+        buildConfigField("String", "MAPBOX_ACCESS_TOKEN", "\"$mapboxAccessToken\"")
         buildConfigField("Boolean", "USE_FIREBASE_EMULATOR", useEmulator.toString())
         buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"$emulatorHost\"")
     }
@@ -58,6 +59,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 }
 
@@ -92,11 +94,11 @@ dependencies {
     implementation(libs.firebase.functions)
     implementation(libs.firebase.messaging)
 
-    // Google Maps & Location
-    implementation(libs.maps.compose)
-    implementation(libs.maps.compose.utils)
-    implementation(libs.play.services.maps)
+    // Mapbox Maps SDK v11 + Compose + Location + Directions HTTP
+    implementation(libs.mapbox.maps.android)
+    implementation(libs.mapbox.maps.compose)
     implementation(libs.play.services.location)
+    implementation(libs.okhttp)
 
     // Images, Room, DataStore, WorkManager
     implementation(libs.coil.compose)
