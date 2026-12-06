@@ -43,6 +43,9 @@ import com.restroomfinder.app.ui.profile.RankInfoScreen
 import com.restroomfinder.app.ui.profile.SettingsScreen
 import com.restroomfinder.app.ui.report.ReportScreen
 import com.restroomfinder.app.ui.report.ReportViewModel
+import com.restroomfinder.app.ui.review.ReviewDetailScreen
+import com.restroomfinder.app.ui.review.ReviewQueueScreen
+import com.restroomfinder.app.ui.review.ReviewViewModel
 
 object RouteGuard {
     private val publicRoutes = setOf(
@@ -72,7 +75,8 @@ object RouteGuard {
             is SessionState.Authenticated -> {
                 when {
                     isAuthRoute(currentRoute) -> Routes.MAP
-                    currentRoute == Routes.REVIEW_QUEUE && !sessionState.user.canAccessReviewQueue -> Routes.MAP
+                    (currentRoute == Routes.REVIEW_QUEUE || currentRoute == Routes.REVIEW_DETAIL) &&
+                        !sessionState.user.canAccessReviewQueue -> Routes.MAP
                     else -> null
                 }
             }
@@ -341,9 +345,57 @@ fun RestroomAppScaffold(
 
             composable(Routes.REVIEW_QUEUE) {
                 if (sessionState is SessionState.Authenticated && sessionState.user.canAccessReviewQueue) {
-                    PhaseShellScreen(
-                        title = stringResource(R.string.shell_review_title),
-                        description = stringResource(R.string.shell_review_desc)
+                    val user = sessionState.user
+                    val reviewViewModel: ReviewViewModel = hiltViewModel()
+                    val queueState by reviewViewModel.queueState.collectAsStateWithLifecycle()
+
+                    LaunchedEffect(user.uid) {
+                        reviewViewModel.setCurrentReviewerUid(user.uid)
+                    }
+
+                    ReviewQueueScreen(
+                        state = queueState,
+                        currentUserUid = user.uid,
+                        onFilterSelected = reviewViewModel::selectQueueFilter,
+                        onLocationClick = { locId ->
+                            navController.navigate("review_detail/$locId")
+                        }
+                    )
+                }
+            }
+
+            composable(Routes.REVIEW_DETAIL) { entry ->
+                if (sessionState is SessionState.Authenticated && sessionState.user.canAccessReviewQueue) {
+                    val user = sessionState.user
+                    val locationId = entry.arguments?.getString("locationId").orEmpty()
+                    val reviewViewModel: ReviewViewModel = hiltViewModel()
+                    val detailState by reviewViewModel.detailState.collectAsStateWithLifecycle()
+
+                    LaunchedEffect(locationId, user.uid) {
+                        reviewViewModel.loadReviewDetail(locationId, user.uid)
+                    }
+
+                    LaunchedEffect(detailState.voteSubmittedSuccess) {
+                        if (detailState.voteSubmittedSuccess) {
+                            reviewViewModel.consumeVoteSubmitted()
+                            navController.popBackStack()
+                        }
+                    }
+
+                    ReviewDetailScreen(
+                        state = detailState,
+                        currentUser = user,
+                        onApproveClick = {
+                            detailState.location?.let { reviewViewModel.approveLocation(user, it) }
+                        },
+                        onOpenRejectSheet = reviewViewModel::openRejectSheet,
+                        onDismissRejectSheet = reviewViewModel::dismissRejectSheet,
+                        onRejectReasonSelected = reviewViewModel::onRejectReasonSelected,
+                        onRejectExplanationChanged = reviewViewModel::onRejectExplanationChanged,
+                        onConfirmReject = {
+                            detailState.location?.let { reviewViewModel.confirmRejectLocation(user, it) }
+                        },
+                        onBackClick = { navController.popBackStack() }
                     )
                 }
             }

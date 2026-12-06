@@ -195,6 +195,40 @@
     <string name="report_success_title">রিপোর্ট জমা হয়েছে</string>
     <string name="report_success_body">সঠিক ও নিরাপদ তথ্য বজায় রাখতে সাহায্য করার জন্য ধন্যবাদ।</string>
 
+    <!-- Community Review System (Phase 7) -->
+    <string name="review_queue_title">রিভিউ কিউ</string>
+    <string name="review_filter_all">সব (%1$d)</string>
+    <string name="review_filter_needs_vote">আমার ভোট বাকি</string>
+    <string name="review_filter_duplicates">ডুপ্লিকেট</string>
+    <string name="review_queue_empty">এই মুহূর্তে রিভিউ করার মতো কিছু নেই</string>
+    <string name="review_vote_progress_badge">%1$d/%2$d অনুমোদিত</string>
+    <string name="review_anonymous_submitter">কমিউনিটি সদস্য</string>
+    <string name="review_submitted_by_format">জমা দিয়েছেন: %1$s</string>
+    <string name="review_possible_duplicate_tag">⚠ সম্ভাব্য ডুপ্লিকেট</string>
+    <string name="review_already_reviewed_short">✓ আপনি এটি রিভিউ করেছেন</string>
+    <string name="review_own_submission_short">আপনার নিজের জমা (ভোট দেওয়া যাবে না)</string>
+    <string name="review_detail_title">রিভিউ বিস্তারিত</string>
+    <string name="review_duplicate_warning_detail">⚠ এটি কাছাকাছি বিদ্যমান একটি রেস্টরুমের সম্ভাব্য ডুপ্লিকেট হিসেবে চিহ্নিত হয়েছে। অনুগ্রহ করে অবস্থান ও তথ্য যাচাই করুন।</string>
+    <string name="review_vote_progress_summary">অনুমোদন %1$d/%2$d • বাতিল %3$d/%4$d</string>
+    <string name="review_no_votes_yet">এখনো কোনো ভোট জমা পড়েনি (২ জন ভিন্ন রিভিউয়ার প্রয়োজন)।</string>
+    <string name="review_cannot_review_own">আপনি নিজের জমা দেওয়া রেস্টরুম রিভিউ করতে পারবেন না।</string>
+    <string name="review_already_reviewed_banner">আপনি ইতিমধ্যে এই রেস্টরুমটি রিভিউ করেছেন।</string>
+    <string name="review_approve_button">অনুমোদন</string>
+    <string name="review_reject_button">বাতিল</string>
+    <string name="reject_sheet_title">রেস্টরুম বাতিল করুন</string>
+    <string name="reject_reason_label">কারণ *</string>
+    <string name="reject_reason_placeholder">বাতিলের কারণ নির্বাচন করুন</string>
+    <string name="reject_reason_duplicate">ডুপ্লিকেট অবস্থান</string>
+    <string name="reject_reason_wrong_location">ভুল অবস্থান বা স্থানাঙ্ক</string>
+    <string name="reject_reason_fake_spam">ভুয়া বা স্প্যাম</string>
+    <string name="reject_reason_poor_info">অসম্পূর্ণ বা অস্পষ্ট তথ্য</string>
+    <string name="reject_reason_other">অন্যান্য</string>
+    <string name="reject_explanation_label">ব্যাখ্যা * (আবশ্যক)</string>
+    <string name="reject_explanation_placeholder">কেন এটি বাতিল করা হচ্ছে তা স্পষ্টভাবে লিখুন…</string>
+    <string name="err_reject_reason_required">অনুগ্রহ করে একটি কারণ নির্বাচন করুন</string>
+    <string name="err_reject_explanation_required">অনুগ্রহ করে কমপক্ষে ৫ অক্ষরের ব্যাখ্যা দিন</string>
+    <string name="reject_confirm_button">বাতিল নিশ্চিত করুন</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">ম্যাপ</string>
     <string name="nav_add">যোগ করুন</string>

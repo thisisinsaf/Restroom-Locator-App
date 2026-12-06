@@ -195,6 +195,40 @@
     <string name="report_success_title">Report submitted</string>
     <string name="report_success_body">Thank you for helping keep restroom information accurate and safe.</string>
 
+    <!-- Community Review System (Phase 7) -->
+    <string name="review_queue_title">Review queue</string>
+    <string name="review_filter_all">All (%1$d)</string>
+    <string name="review_filter_needs_vote">Needs my vote</string>
+    <string name="review_filter_duplicates">Duplicates</string>
+    <string name="review_queue_empty">Nothing to review right now</string>
+    <string name="review_vote_progress_badge">%1$d/%2$d approved</string>
+    <string name="review_anonymous_submitter">Community member</string>
+    <string name="review_submitted_by_format">Submitted by %1$s</string>
+    <string name="review_possible_duplicate_tag">⚠ Possible duplicate</string>
+    <string name="review_already_reviewed_short">✓ You reviewed this</string>
+    <string name="review_own_submission_short">Your submission (cannot self-review)</string>
+    <string name="review_detail_title">Review submission</string>
+    <string name="review_duplicate_warning_detail">⚠ Flagged as a possible duplicate of an existing restroom nearby. Please verify coordinates and details carefully.</string>
+    <string name="review_vote_progress_summary">Approvals %1$d/%2$d • Rejections %3$d/%4$d</string>
+    <string name="review_no_votes_yet">No reviewer votes recorded yet (2 distinct reviewers required).</string>
+    <string name="review_cannot_review_own">You cannot review your own location.</string>
+    <string name="review_already_reviewed_banner">You have already reviewed this location.</string>
+    <string name="review_approve_button">Approve</string>
+    <string name="review_reject_button">Reject</string>
+    <string name="reject_sheet_title">Reject location</string>
+    <string name="reject_reason_label">Reason *</string>
+    <string name="reject_reason_placeholder">Select a rejection reason</string>
+    <string name="reject_reason_duplicate">Duplicate location</string>
+    <string name="reject_reason_wrong_location">Wrong location / coordinates</string>
+    <string name="reject_reason_fake_spam">Fake or spam</string>
+    <string name="reject_reason_poor_info">Incomplete or poor information</string>
+    <string name="reject_reason_other">Other</string>
+    <string name="reject_explanation_label">Explanation * (mandatory)</string>
+    <string name="reject_explanation_placeholder">Explain clearly why this submission is rejected…</string>
+    <string name="err_reject_reason_required">Please select a reason</string>
+    <string name="err_reject_explanation_required">Please provide an explanation (at least 5 characters)</string>
+    <string name="reject_confirm_button">Confirm reject</string>
+
     <!-- Bottom Navigation -->
     <string name="nav_map">Map</string>
     <string name="nav_add">Add</string>

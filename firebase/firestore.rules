@@ -12,7 +12,8 @@ service cloud.firestore {
 
     function isReviewer() {
       return isSignedIn()
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['reviewer', 'admin'];
+        && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['reviewer', 'admin']
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.rank in ['TRUSTED', 'GUARDIAN']);
     }
 
     // Phase 2 & 3: Users collection
@@ -36,7 +37,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Phase 4, 5 & 6: Locations collection + ratings & reports subcollections
+    // Phase 4, 5, 6 & 7: Locations collection
     match /locations/{locationId} {
       allow read: if resource.data.status == 'approved'
         || (isSignedIn() && resource.data.submittedBy == request.auth.uid)
@@ -61,10 +62,18 @@ service cloud.firestore {
         && request.resource.data.avgRating == 0
         && request.resource.data.ratingCount == 0;
 
-      // Status, votes, avgRating, and ratingCount are server/Cloud-Function managed only
+      // Clients CANNOT update status, approveVoters, rejectVoters, avgRating, or ratingCount
       allow update, delete: if false;
 
-      // Phase 6: One rating per user per location (`ratings/{uid}`)
+      // Phase 7: Votes subcollection — readable by reviewers & submitter; Cloud Function writes ONLY
+      match /votes/{uid} {
+        allow read: if isReviewer()
+          || (isSignedIn()
+              && get(/databases/$(database)/documents/locations/$(locationId)).data.submittedBy == request.auth.uid);
+        allow write: if false;
+      }
+
+      // Phase 6: Ratings subcollection — one doc per user per location
       match /ratings/{uid} {
         allow read: if true;
         allow create, update: if isOwner(uid)
@@ -74,7 +83,7 @@ service cloud.firestore {
         allow delete: if false;
       }
 
-      // Phase 6: Restroom issue reports (authenticated users only)
+      // Phase 6: Reports subcollection
       match /reports/{reportId} {
         allow read: if isReviewer()
           || (isSignedIn() && resource.data.reportedBy == request.auth.uid);
