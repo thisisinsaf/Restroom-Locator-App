@@ -94,6 +94,8 @@
     <string name="rank_perk_contributor">Submit new locations &amp; photos</string>
     <string name="rank_perk_trusted">Unlocks Community Review Queue &amp; voting</string>
     <string name="rank_perk_guardian">Top contributor badge &amp; priority review flair</string>
+    <string name="rank_how_to_earn_title">How points work</string>
+    <string name="rank_how_to_earn_body">• Approved restroom submission: +25 pts\n• First rating on a restroom: +5 pts (daily cap: 25 pts)\n• Verified issue report: +5 pts (daily cap: 15 pts)\n• Reviewer role unlocks at Trusted (200+ pts) &amp; 7-day account age.</string>
 
     <!-- Map Dashboard, Style Picker & Location Detail (Phase 4) -->
     <string name="map_search_hint">Search restrooms or area</string>

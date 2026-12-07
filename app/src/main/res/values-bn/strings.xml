@@ -94,6 +94,8 @@
     <string name="rank_perk_contributor">নতুন রেস্টরুম ও ছবি জমা দিন</string>
     <string name="rank_perk_trusted">কমিউনিটি রিভিউ কিউ ও ভোটিং আনলক হয়</string>
     <string name="rank_perk_guardian">শীর্ষ অবদানকারী ব্যাজ ও বিশেষ স্বীকৃতি</string>
+    <string name="rank_how_to_earn_title">পয়েন্ট অর্জনের নিয়ম</string>
+    <string name="rank_how_to_earn_body">• অনুমোদিত রেস্টরুম জমা: +২৫ পয়েন্ট\n• প্রথম রেটিং: +৫ পয়েন্ট (দৈনিক সর্বোচ্চ ২৫)\n• সমস্যার রিপোর্ট: +৫ পয়েন্ট (দৈনিক সর্বোচ্চ ১৫)\n• Trusted (২০০+ পয়েন্ট) ও ৭ দিন পুরোনো অ্যাকাউন্টে রিভিউয়ার ভূমিকা আনলক হয়।</string>
 
     <!-- Map Dashboard, Style Picker & Location Detail (Phase 4) -->
     <string name="map_search_hint">রেস্টরুম বা এলাকা খুঁজুন</string>
