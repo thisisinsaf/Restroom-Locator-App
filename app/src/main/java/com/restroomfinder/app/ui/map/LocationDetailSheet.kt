@@ -19,19 +19,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Accessible
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -60,17 +70,27 @@ fun LocationDetailSheet(
     location: RestroomLocation,
     userLat: Double?,
     userLng: Double?,
+    manualStartPoint: ManualStartPoint?,
     isGuest: Boolean,
     activeWalkingRoute: WalkingRoute?,
     isRouteLoading: Boolean,
     routeError: String?,
+    accessibilityFlagSubmitted: Boolean,
     onDirectionsClick: () -> Unit,
     onRateClick: () -> Unit,
     onReportClick: () -> Unit,
+    onFlagAccessibility: (AccessibilityFeature, String) -> Unit,
+    onLoginRequired: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val originLat = userLat ?: GeoUtils.DEFAULT_DHAKA_LAT
-    val originLng = userLng ?: GeoUtils.DEFAULT_DHAKA_LNG
+    var showFlagDialog by rememberSaveable { mutableStateOf(false) }
+    var selectedFlagFeature by remember {
+        mutableStateOf(location.accessibility.firstOrNull() ?: AccessibilityFeature.WHEELCHAIR_ACCESS)
+    }
+    var flagNote by rememberSaveable { mutableStateOf("") }
+
+    val originLat = userLat ?: manualStartPoint?.lat ?: GeoUtils.DEFAULT_DHAKA_LAT
+    val originLng = userLng ?: manualStartPoint?.lng ?: GeoUtils.DEFAULT_DHAKA_LNG
     val distanceMeters = activeWalkingRoute?.distanceMeters
         ?: GeoUtils.distanceMeters(originLat, originLng, location.lat, location.lng)
     val walkMinutes = if (activeWalkingRoute != null) {
@@ -211,7 +231,7 @@ fun LocationDetailSheet(
                 }
             }
 
-            // Accessibility Chips
+            // Accessibility Chips + Flag Incorrect Accessibility Info
             if (location.accessibility.isNotEmpty()) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -235,6 +255,46 @@ fun LocationDetailSheet(
                             }
                         )
                     }
+                }
+            }
+
+            if (accessibilityFlagSubmitted) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.CheckCircle,
+                        contentDescription = null,
+                        tint = AppTheme.extendedColors.success,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.flag_accessibility_submitted),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = AppTheme.extendedColors.success
+                    )
+                }
+            } else {
+                TextButton(
+                    onClick = {
+                        if (isGuest) {
+                            onLoginRequired()
+                        } else {
+                            showFlagDialog = true
+                        }
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Flag,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.flag_accessibility_button),
+                        style = MaterialTheme.typography.labelMedium
+                    )
                 }
             }
 
@@ -321,6 +381,63 @@ fun LocationDetailSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+
+    if (showFlagDialog) {
+        AlertDialog(
+            onDismissRequest = { showFlagDialog = false },
+            title = { Text(stringResource(R.string.flag_accessibility_dialog_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = stringResource(R.string.flag_accessibility_dialog_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        AccessibilityFeature.entries.forEach { feature ->
+                            FilterChip(
+                                selected = selectedFlagFeature == feature,
+                                onClick = { selectedFlagFeature = feature },
+                                label = {
+                                    Text(
+                                        text = feature.toDisplayLabel(),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            )
+                        }
+                    }
+                    OutlinedTextField(
+                        value = flagNote,
+                        onValueChange = { if (it.length <= 200) flagNote = it },
+                        label = { Text(stringResource(R.string.flag_accessibility_note_label)) },
+                        placeholder = { Text(stringResource(R.string.flag_accessibility_note_hint)) },
+                        maxLines = 3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showFlagDialog = false
+                        onFlagAccessibility(selectedFlagFeature, flagNote)
+                        flagNote = ""
+                    }
+                ) {
+                    Text(stringResource(R.string.flag_accessibility_submit))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFlagDialog = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            }
+        )
     }
 }
 

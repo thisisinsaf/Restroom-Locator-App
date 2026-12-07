@@ -278,4 +278,27 @@
     <string name="sample_field_error">এই ঘরটি খালি রাখা যাবে না</string>
     <string name="sample_primary_action">প্রাথমিক বাটন</string>
     <string name="sample_secondary_action">দ্বিতীয় বাটন</string>
+
+    <!-- Phase 10: Filters & Directions -->
+    <string name="filters_title">ফিল্টার</string>
+    <string name="filters_chip_count">ফিল্টার (%1$d)</string>
+    <string name="filters_clear_all">সব মুছুন</string>
+    <string name="filters_section_gender">লিঙ্গভেদে সুবিধা</string>
+    <string name="filters_section_accessibility">অ্যাক্সেসিবিলিটি</string>
+    <string name="filters_section_category">ক্যাটাগরি</string>
+    <string name="filters_section_min_rating">সর্বনিম্ন রেটিং</string>
+    <string name="filters_rating_any">যেকোনো</string>
+    <string name="filters_rating_plus">%1$d+ ★</string>
+    <string name="filters_open_now">এখন খোলা</string>
+    <string name="filters_show_results">%1$dটি ফলাফল দেখুন</string>
+    <string name="directions_toggle_steps">হাঁটার ধাপগুলো দেখুন/লুকান</string>
+    <string name="directions_manual_start_label">জিপিএস অনুপলব্ধ — ঢাকার শুরুর স্থান নির্বাচন করুন:</string>
+    <string name="directions_default_destination">রেস্টরুম</string>
+    <string name="flag_accessibility_button">ভুল অ্যাক্সেসিবিলিটি তথ্য রিপোর্ট করুন</string>
+    <string name="flag_accessibility_submitted">অ্যাক্সেসিবিলিটি রিপোর্ট পর্যালোচনার জন্য পাঠানো হয়েছে</string>
+    <string name="flag_accessibility_dialog_title">ভুল অ্যাক্সেসিবিলিটি তথ্য রিপোর্ট</string>
+    <string name="flag_accessibility_dialog_hint">কোন অ্যাক্সেসিবিলিটি সুবিধাটি নেই বা ভুল আছে তা নির্বাচন করুন:</string>
+    <string name="flag_accessibility_note_label">বিস্তারিত (ঐচ্ছিক)</string>
+    <string name="flag_accessibility_note_hint">যেমন: র‍্যাম্প বন্ধ বা গ্র্যাব বার নেই</string>
+    <string name="flag_accessibility_submit">রিপোর্ট জমা দিন</string>
 </resources>

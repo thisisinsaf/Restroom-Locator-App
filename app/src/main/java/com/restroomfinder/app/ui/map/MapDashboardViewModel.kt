@@ -2,8 +2,11 @@ package com.restroomfinder.app.ui.map
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.restroomfinder.app.domain.model.AccessibilityFeature
+import com.restroomfinder.app.domain.model.GenderType
 import com.restroomfinder.app.domain.model.LocationFilter
 import com.restroomfinder.app.domain.model.MapStyleOption
+import com.restroomfinder.app.domain.model.ReportIssueType
 import com.restroomfinder.app.domain.model.RestroomLocation
 import com.restroomfinder.app.domain.model.WalkingRoute
 import com.restroomfinder.app.domain.repository.LocationRepository
@@ -31,6 +34,22 @@ data class RateDialogUiState(
     val errorMessage: String? = null
 )
 
+data class ManualStartPoint(
+    val label: String,
+    val lat: Double,
+    val lng: Double
+)
+
+object DhakaStartPoints {
+    val presets = listOf(
+        ManualStartPoint("Gulshan 2 Circle", 23.7946, 90.4143),
+        ManualStartPoint("Banani Road 11", 23.7937, 90.4066),
+        ManualStartPoint("Badda Link Road", 23.7806, 90.4254),
+        ManualStartPoint("Dhanmondi 27", 23.7561, 90.3752),
+        ManualStartPoint("Uttara Sector 7", 23.8692, 90.4004)
+    )
+}
+
 data class MapDashboardUiState(
     val isLoading: Boolean = true,
     val locations: List<RestroomLocation> = emptyList(),
@@ -39,10 +58,23 @@ data class MapDashboardUiState(
     val selectedLocation: RestroomLocation? = null,
     val userLat: Double? = null,
     val userLng: Double? = null,
+    val manualStartPoint: ManualStartPoint? = null,
     val activeWalkingRoute: WalkingRoute? = null,
+    val routeDestinationName: String? = null,
     val isRouteLoading: Boolean = false,
-    val routeError: String? = null
-)
+    val routeError: String? = null,
+    val accessibilityFlagSubmitted: Boolean = false
+) {
+    val activeFilterCount: Int
+        get() = listOf(
+            filter.femaleFriendlyOnly,
+            filter.accessibleOnly || filter.requiredAccessibility.isNotEmpty(),
+            filter.selectedGenders.isNotEmpty(),
+            !filter.category.isNullOrBlank(),
+            filter.openNowOnly,
+            filter.minRating > 0
+        ).count { it }
+}
 
 @HiltViewModel
 class MapDashboardViewModel @Inject constructor(
@@ -53,7 +85,17 @@ class MapDashboardViewModel @Inject constructor(
     private val mapStyleState = MutableStateFlow(MapStyleOption.STREETS)
     private val selectedLocationId = MutableStateFlow<String?>(null)
     private val userCoords = MutableStateFlow<Pair<Double, Double>?>(null)
-    private val routeState = MutableStateFlow<Triple<WalkingRoute?, Boolean, String?>>(Triple(null, false, null))
+    private val manualStartState = MutableStateFlow<ManualStartPoint?>(null)
+    private val routeState = MutableStateFlow<RouteHolder>(RouteHolder())
+    private val flagSubmittedState = MutableStateFlow(false)
+
+    private data class RouteHolder(
+        val route: WalkingRoute? = null,
+        val destination: RestroomLocation? = null,
+        val destinationName: String? = null,
+        val isLoading: Boolean = false,
+        val error: String? = null
+    )
 
     private val _rateDialogState = MutableStateFlow<RateDialogUiState?>(null)
     val rateDialogState: StateFlow<RateDialogUiState?> = _rateDialogState.asStateFlow()
@@ -70,7 +112,9 @@ class MapDashboardViewModel @Inject constructor(
             mapStyleState,
             selectedLocationId,
             userCoords,
-            routeState
+            manualStartState,
+            routeState,
+            flagSubmittedState
         ) { values ->
             @Suppress("UNCHECKED_CAST")
             val allApproved = values[0] as List<RestroomLocation>
@@ -79,8 +123,9 @@ class MapDashboardViewModel @Inject constructor(
             val selectedId = values[3] as String?
             @Suppress("UNCHECKED_CAST")
             val coords = values[4] as Pair<Double, Double>?
-            @Suppress("UNCHECKED_CAST")
-            val routeTriple = values[5] as Triple<WalkingRoute?, Boolean, String?>
+            val manualStart = values[5] as ManualStartPoint?
+            val routeHolder = values[6] as RouteHolder
+            val flagSubmitted = values[7] as Boolean
 
             val filtered = MapFilterEngine.filterApproved(allApproved, filter)
             val selected = selectedId?.let { id ->
@@ -95,9 +140,12 @@ class MapDashboardViewModel @Inject constructor(
                 selectedLocation = selected,
                 userLat = coords?.first,
                 userLng = coords?.second,
-                activeWalkingRoute = routeTriple.first,
-                isRouteLoading = routeTriple.second,
-                routeError = routeTriple.third
+                manualStartPoint = manualStart,
+                activeWalkingRoute = routeHolder.route,
+                routeDestinationName = routeHolder.destinationName,
+                isRouteLoading = routeHolder.isLoading,
+                routeError = routeHolder.error,
+                accessibilityFlagSubmitted = flagSubmitted
             )
         }.stateIn(
             scope = viewModelScope,
@@ -114,7 +162,53 @@ class MapDashboardViewModel @Inject constructor(
     }
 
     fun toggleAccessibleFilter() {
-        filterState.update { it.copy(accessibleOnly = !it.accessibleOnly) }
+        filterState.update {
+            val next = !it.accessibleOnly
+            it.copy(
+                accessibleOnly = next,
+                requiredAccessibility = if (next) it.requiredAccessibility else emptySet()
+            )
+        }
+    }
+
+    fun toggleGenderFilter(gender: GenderType) {
+        filterState.update { state ->
+            val updated = if (gender in state.selectedGenders) {
+                state.selectedGenders - gender
+            } else {
+                state.selectedGenders + gender
+            }
+            state.copy(selectedGenders = updated)
+        }
+    }
+
+    fun toggleAccessibilitySubOption(feature: AccessibilityFeature) {
+        filterState.update { state ->
+            val updated = if (feature in state.requiredAccessibility) {
+                state.requiredAccessibility - feature
+            } else {
+                state.requiredAccessibility + feature
+            }
+            state.copy(
+                requiredAccessibility = updated,
+                accessibleOnly = updated.isNotEmpty() || state.accessibleOnly
+            )
+        }
+    }
+
+    fun selectCategoryFilter(category: String?) {
+        filterState.update { state ->
+            val next = if (state.category == category) null else category
+            state.copy(category = next)
+        }
+    }
+
+    fun toggleOpenNowFilter() {
+        filterState.update { it.copy(openNowOnly = !it.openNowOnly) }
+    }
+
+    fun setMinRatingFilter(minRating: Int) {
+        filterState.update { it.copy(minRating = minRating.coerceIn(0, 5)) }
     }
 
     fun clearFilters() {
@@ -127,19 +221,24 @@ class MapDashboardViewModel @Inject constructor(
 
     fun selectLocation(location: RestroomLocation?) {
         selectedLocationId.value = location?.id
-        if (location == null) {
-            clearWalkingRoute()
-        }
+        flagSubmittedState.value = false
     }
 
     fun updateUserLocation(lat: Double, lng: Double) {
         userCoords.value = lat to lng
     }
 
+    fun setManualStartPoint(startPoint: ManualStartPoint?) {
+        manualStartState.value = startPoint
+        val activeDestination = routeState.value.destination
+        if (activeDestination != null) {
+            loadInAppWalkingRoute(activeDestination)
+        }
+    }
+
     fun selectNearestRestroom(): RestroomLocation? {
         val current = uiState.value
-        val originLat = current.userLat ?: GeoUtils.DEFAULT_DHAKA_LAT
-        val originLng = current.userLng ?: GeoUtils.DEFAULT_DHAKA_LNG
+        val (originLat, originLng) = resolveOrigin()
         val nearest = GeoUtils.findNearest(originLat, originLng, current.locations)
         if (nearest != null) {
             selectedLocationId.value = nearest.id
@@ -147,12 +246,23 @@ class MapDashboardViewModel @Inject constructor(
         return nearest
     }
 
+    private fun resolveOrigin(): Pair<Double, Double> {
+        val gps = userCoords.value
+        if (gps != null) return gps
+        val manual = manualStartState.value
+        if (manual != null) return manual.lat to manual.lng
+        return GeoUtils.DEFAULT_DHAKA_LAT to GeoUtils.DEFAULT_DHAKA_LNG
+    }
+
     fun loadInAppWalkingRoute(destination: RestroomLocation) {
-        val originLat = userCoords.value?.first ?: GeoUtils.DEFAULT_DHAKA_LAT
-        val originLng = userCoords.value?.second ?: GeoUtils.DEFAULT_DHAKA_LNG
+        val (originLat, originLng) = resolveOrigin()
 
         viewModelScope.launch {
-            routeState.value = Triple(null, true, null)
+            routeState.value = RouteHolder(
+                destination = destination,
+                destinationName = destination.name,
+                isLoading = true
+            )
             when (
                 val result = locationRepository.getWalkingRoute(
                     originLat = originLat,
@@ -161,14 +271,49 @@ class MapDashboardViewModel @Inject constructor(
                     destLng = destination.lng
                 )
             ) {
-                is AppResult.Success -> routeState.value = Triple(result.data, false, null)
-                is AppResult.Error -> routeState.value = Triple(null, false, result.message)
+                is AppResult.Success -> {
+                    routeState.value = RouteHolder(
+                        route = result.data,
+                        destination = destination,
+                        destinationName = destination.name,
+                        isLoading = false
+                    )
+                }
+                is AppResult.Error -> {
+                    routeState.value = RouteHolder(
+                        destination = destination,
+                        destinationName = destination.name,
+                        isLoading = false,
+                        error = result.message
+                    )
+                }
             }
         }
     }
 
     fun clearWalkingRoute() {
-        routeState.value = Triple(null, false, null)
+        routeState.value = RouteHolder()
+    }
+
+    // --- Phase 10: Flag Incorrect Accessibility Info ---
+    fun flagIncorrectAccessibility(
+        locationId: String,
+        userId: String,
+        feature: AccessibilityFeature,
+        note: String
+    ) {
+        viewModelScope.launch {
+            val desc = "Accessibility flag [${feature.wireValue}]: ${note.trim().ifBlank { "Needs reviewer verification" }}"
+            val result = locationRepository.submitReport(
+                locationId = locationId,
+                uid = userId,
+                issueType = ReportIssueType.WRONG_INFO,
+                description = desc
+            )
+            if (result is AppResult.Success) {
+                flagSubmittedState.value = true
+            }
+        }
     }
 
     // --- Phase 6: Rating Sheet ---

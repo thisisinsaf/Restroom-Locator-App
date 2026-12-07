@@ -252,6 +252,20 @@ fun RestroomAppScaffold(
                     onSearchQueryChanged = mapViewModel::onSearchQueryChanged,
                     onToggleFemaleFilter = mapViewModel::toggleFemaleFilter,
                     onToggleAccessibleFilter = mapViewModel::toggleAccessibleFilter,
+                    onToggleGenderFilter = mapViewModel::toggleGenderFilter,
+                    onToggleAccessibilitySubOption = mapViewModel::toggleAccessibilitySubOption,
+                    onSelectCategoryFilter = mapViewModel::selectCategoryFilter,
+                    onToggleOpenNowFilter = mapViewModel::toggleOpenNowFilter,
+                    onSetMinRatingFilter = mapViewModel::setMinRatingFilter,
+                    onClearFilters = mapViewModel::clearFilters,
+                    onSelectManualStart = mapViewModel::setManualStartPoint,
+                    onFlagAccessibility = { loc, feature, note ->
+                        if (authedUser == null) {
+                            navController.navigate(Routes.LOGIN)
+                        } else {
+                            mapViewModel.flagIncorrectAccessibility(loc.id, authedUser.uid, feature, note)
+                        }
+                    },
                     onStyleSelected = mapViewModel::setMapStyle,
                     onSelectLocation = mapViewModel::selectLocation,
                     onSelectNearest = mapViewModel::selectNearestRestroom,

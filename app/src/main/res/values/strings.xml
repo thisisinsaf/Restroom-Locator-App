@@ -278,4 +278,27 @@
     <string name="sample_field_error">Required field cannot be empty</string>
     <string name="sample_primary_action">Primary Action</string>
     <string name="sample_secondary_action">Secondary Action</string>
+
+    <!-- Phase 10: Filters & Directions -->
+    <string name="filters_title">Filters</string>
+    <string name="filters_chip_count">Filters (%1$d)</string>
+    <string name="filters_clear_all">Clear all</string>
+    <string name="filters_section_gender">Gender</string>
+    <string name="filters_section_accessibility">Accessibility</string>
+    <string name="filters_section_category">Category</string>
+    <string name="filters_section_min_rating">Minimum rating</string>
+    <string name="filters_rating_any">Any</string>
+    <string name="filters_rating_plus">%1$d+ ★</string>
+    <string name="filters_open_now">Open now</string>
+    <string name="filters_show_results">Show %1$d results</string>
+    <string name="directions_toggle_steps">Toggle walking steps</string>
+    <string name="directions_manual_start_label">GPS unavailable — choose a Dhaka starting point:</string>
+    <string name="directions_default_destination">Restroom</string>
+    <string name="flag_accessibility_button">Flag incorrect accessibility info</string>
+    <string name="flag_accessibility_submitted">Accessibility flag sent for review</string>
+    <string name="flag_accessibility_dialog_title">Flag accessibility info</string>
+    <string name="flag_accessibility_dialog_hint">Select which accessibility feature is missing or inaccurate:</string>
+    <string name="flag_accessibility_note_label">Details (optional)</string>
+    <string name="flag_accessibility_note_hint">e.g., Ramp blocked or grab bars missing</string>
+    <string name="flag_accessibility_submit">Submit flag</string>
 </resources>

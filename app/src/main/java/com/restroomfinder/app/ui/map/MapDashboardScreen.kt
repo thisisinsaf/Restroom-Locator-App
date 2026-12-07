@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Accessible
@@ -27,7 +28,10 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Woman
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -72,6 +76,8 @@ import com.mapbox.maps.plugin.annotation.generated.PointAnnotationOptions
 import com.mapbox.maps.plugin.annotation.generated.PolylineAnnotationOptions
 import com.mapbox.maps.plugin.locationcomponent.location
 import com.restroomfinder.app.R
+import com.restroomfinder.app.domain.model.AccessibilityFeature
+import com.restroomfinder.app.domain.model.GenderType
 import com.restroomfinder.app.domain.model.MapStyleOption
 import com.restroomfinder.app.domain.model.RestroomLocation
 import com.restroomfinder.app.ui.components.AppTextButton
@@ -89,6 +95,14 @@ fun MapDashboardScreen(
     onSearchQueryChanged: (String) -> Unit,
     onToggleFemaleFilter: () -> Unit,
     onToggleAccessibleFilter: () -> Unit,
+    onToggleGenderFilter: (GenderType) -> Unit,
+    onToggleAccessibilitySubOption: (AccessibilityFeature) -> Unit,
+    onSelectCategoryFilter: (String?) -> Unit,
+    onToggleOpenNowFilter: () -> Unit,
+    onSetMinRatingFilter: (Int) -> Unit,
+    onClearFilters: () -> Unit,
+    onSelectManualStart: (ManualStartPoint) -> Unit,
+    onFlagAccessibility: (RestroomLocation, AccessibilityFeature, String) -> Unit,
     onStyleSelected: (MapStyleOption) -> Unit,
     onSelectLocation: (RestroomLocation?) -> Unit,
     onSelectNearest: () -> RestroomLocation?,
@@ -102,6 +116,7 @@ fun MapDashboardScreen(
 ) {
     val context = LocalContext.current
     var showStylePicker by rememberSaveable { mutableStateOf(false) }
+    var showFilterSheet by rememberSaveable { mutableStateOf(false) }
     var showPermissionRationale by rememberSaveable { mutableStateOf(false) }
     var permissionDeniedBanner by rememberSaveable { mutableStateOf(false) }
 
@@ -287,35 +302,89 @@ fun MapDashboardScreen(
                 )
             }
 
-            // Quick Filter Chips Row (Female & Accessible)
-            Row(
+            // Quick Filter Chips Row (Filters sheet, Female, Accessible, Open Now, 4+ ★)
+            LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                FilterChip(
-                    selected = uiState.filter.femaleFriendlyOnly,
-                    onClick = onToggleFemaleFilter,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.Woman,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    },
-                    label = { Text(stringResource(R.string.filter_female)) }
-                )
-                FilterChip(
-                    selected = uiState.filter.accessibleOnly,
-                    onClick = onToggleAccessibleFilter,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.Accessible,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    },
-                    label = { Text(stringResource(R.string.filter_accessible)) }
-                )
+                item {
+                    val count = uiState.activeFilterCount
+                    FilterChip(
+                        selected = count > 0,
+                        onClick = { showFilterSheet = true },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Tune,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
+                        label = {
+                            Text(
+                                if (count > 0) stringResource(R.string.filters_chip_count, count)
+                                else stringResource(R.string.filters_title)
+                            )
+                        }
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = uiState.filter.femaleFriendlyOnly,
+                        onClick = onToggleFemaleFilter,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Woman,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
+                        label = { Text(stringResource(R.string.filter_female)) }
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = uiState.filter.accessibleOnly || uiState.filter.requiredAccessibility.isNotEmpty(),
+                        onClick = onToggleAccessibleFilter,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Accessible,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
+                        label = { Text(stringResource(R.string.filter_accessible)) }
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = uiState.filter.openNowOnly,
+                        onClick = onToggleOpenNowFilter,
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Schedule,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
+                        label = { Text(stringResource(R.string.filters_open_now)) }
+                    )
+                }
+                item {
+                    FilterChip(
+                        selected = uiState.filter.minRating >= 4,
+                        onClick = {
+                            onSetMinRatingFilter(if (uiState.filter.minRating >= 4) 0 else 4)
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Outlined.Star,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
+                        label = { Text(stringResource(R.string.filters_rating_plus, 4)) }
+                    )
+                }
             }
 
             // Guest Banner
@@ -376,39 +445,19 @@ fun MapDashboardScreen(
                 }
             }
 
-            // Active Walking Route Banner (when route polyline is drawn)
+            // Active Walking Route Card (09_Directions: ETA, turn-by-turn steps, manual start fallback)
             val route = uiState.activeWalkingRoute
             if (route != null) {
-                Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = MaterialTheme.shapes.small,
-                    shadowElevation = 2.dp
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.map_active_route_banner,
-                                GeoUtils.formatDistance(route.distanceMeters),
-                                (route.durationSeconds / 60.0).toInt().coerceAtLeast(1)
-                            ),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        IconButton(onClick = onClearRoute) {
-                            Icon(
-                                imageVector = Icons.Outlined.Close,
-                                contentDescription = stringResource(R.string.map_clear_route),
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                }
+                WalkingDirectionsCard(
+                    destinationName = uiState.routeDestinationName
+                        ?: uiState.selectedLocation?.name
+                        ?: stringResource(R.string.directions_default_destination),
+                    route = route,
+                    hasGpsPermission = hasLocationPermission,
+                    selectedManualStart = uiState.manualStartPoint,
+                    onSelectManualStart = onSelectManualStart,
+                    onClose = onClearRoute
+                )
             }
         }
 
@@ -520,6 +569,21 @@ fun MapDashboardScreen(
         )
     }
 
+    // 08_Filter_Sheet
+    if (showFilterSheet) {
+        FilterBottomSheet(
+            filter = uiState.filter,
+            resultCount = uiState.locations.size,
+            onToggleGender = onToggleGenderFilter,
+            onToggleAccessibilitySubOption = onToggleAccessibilitySubOption,
+            onSelectCategory = onSelectCategoryFilter,
+            onSelectMinRating = onSetMinRatingFilter,
+            onToggleOpenNow = onToggleOpenNowFilter,
+            onClearAll = onClearFilters,
+            onDismiss = { showFilterSheet = false }
+        )
+    }
+
     // 07_Location_Detail_Sheet
     val selectedLocation = uiState.selectedLocation
     if (selectedLocation != null) {
@@ -527,13 +591,22 @@ fun MapDashboardScreen(
             location = selectedLocation,
             userLat = uiState.userLat,
             userLng = uiState.userLng,
+            manualStartPoint = uiState.manualStartPoint,
             isGuest = isGuest,
             activeWalkingRoute = uiState.activeWalkingRoute,
             isRouteLoading = uiState.isRouteLoading,
             routeError = uiState.routeError,
-            onDirectionsClick = { onDirectionsClick(selectedLocation) },
+            accessibilityFlagSubmitted = uiState.accessibilityFlagSubmitted,
+            onDirectionsClick = {
+                onDirectionsClick(selectedLocation)
+                onSelectLocation(null)
+            },
             onRateClick = { onRateClick(selectedLocation) },
             onReportClick = { onReportClick(selectedLocation) },
+            onFlagAccessibility = { feature, note ->
+                onFlagAccessibility(selectedLocation, feature, note)
+            },
+            onLoginRequired = onLoginClick,
             onDismiss = { onSelectLocation(null) }
         )
     }
