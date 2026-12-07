@@ -18,9 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Accessible
+import androidx.compose.material.icons.automirrored.outlined.Accessible
+import androidx.compose.material.icons.automirrored.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.DirectionsWalk
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Photo
@@ -214,7 +214,7 @@ fun LocationDetailSheet(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.DirectionsWalk,
+                        imageVector = Icons.AutoMirrored.Outlined.DirectionsWalk,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
@@ -242,7 +242,7 @@ fun LocationDetailSheet(
                             onClick = {},
                             leadingIcon = {
                                 Icon(
-                                    imageVector = Icons.Outlined.Accessible,
+                                    imageVector = Icons.AutoMirrored.Outlined.Accessible,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp)
                                 )

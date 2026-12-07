@@ -1,20 +1,12 @@
 package com.restroomfinder.app.ui.navigation
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -22,7 +14,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.restroomfinder.app.R
 import com.restroomfinder.app.domain.model.NotificationType
 import com.restroomfinder.app.domain.model.SessionState
 import com.restroomfinder.app.domain.model.ThemePreference
@@ -33,7 +24,6 @@ import com.restroomfinder.app.ui.auth.ForgotPasswordScreen
 import com.restroomfinder.app.ui.auth.LoginScreen
 import com.restroomfinder.app.ui.auth.RegisterScreen
 import com.restroomfinder.app.ui.auth.SplashScreen
-import com.restroomfinder.app.ui.components.RestroomEmptyView
 import com.restroomfinder.app.ui.map.MapDashboardScreen
 import com.restroomfinder.app.ui.map.MapDashboardViewModel
 import com.restroomfinder.app.ui.map.RateLocationSheet
@@ -527,23 +517,5 @@ fun RestroomAppScaffold(
                 }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun PhaseShellScreen(
-    title: String,
-    description: String
-) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(text = title, style = MaterialTheme.typography.titleMedium) },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface
-            )
-        )
-        RestroomEmptyView(message = description)
     }
 }

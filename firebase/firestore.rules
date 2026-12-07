@@ -28,11 +28,13 @@ service cloud.firestore {
         && request.resource.data.locationsApproved == 0;
 
       allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'avatarUrl', 'fcmToken', 'updatedAt'])
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.role == resource.data.role
         && request.resource.data.points == resource.data.points
         && request.resource.data.rank == resource.data.rank
-        && request.resource.data.locationsApproved == resource.data.locationsApproved;
+        && request.resource.data.locationsApproved == resource.data.locationsApproved
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80));
 
       allow delete: if false;
     }
@@ -57,6 +59,10 @@ service cloud.firestore {
         && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
         && request.resource.data.lng is number
         && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && (!('gender' in request.resource.data) || request.resource.data.gender in ['male', 'female', 'unisex', 'family'])
+        && (!('photos' in request.resource.data) || (request.resource.data.photos is list && request.resource.data.photos.size() <= 5))
+        && (!('directionsNote' in request.resource.data) || (request.resource.data.directionsNote is string && request.resource.data.directionsNote.size() <= 300))
+        && (!('address' in request.resource.data) || (request.resource.data.address is string && request.resource.data.address.size() <= 200))
         && request.resource.data.approveVoters.size() == 0
         && request.resource.data.rejectVoters.size() == 0
         && request.resource.data.avgRating == 0
@@ -79,7 +85,8 @@ service cloud.firestore {
         allow create, update: if isOwner(uid)
           && request.resource.data.stars is int
           && request.resource.data.stars >= 1
-          && request.resource.data.stars <= 5;
+          && request.resource.data.stars <= 5
+          && (!('comment' in request.resource.data) || (request.resource.data.comment is string && request.resource.data.comment.size() <= 300));
         allow delete: if false;
       }
 
@@ -89,7 +96,8 @@ service cloud.firestore {
           || (isSignedIn() && resource.data.reportedBy == request.auth.uid);
         allow create: if isSignedIn()
           && request.resource.data.reportedBy == request.auth.uid
-          && request.resource.data.type in ['dirty', 'closed', 'unsafe', 'wrong_info', 'other'];
+          && request.resource.data.type in ['dirty', 'closed', 'unsafe', 'wrong_info', 'other']
+          && (!('description' in request.resource.data) || (request.resource.data.description is string && request.resource.data.description.size() <= 500));
         allow update, delete: if false;
       }
     }

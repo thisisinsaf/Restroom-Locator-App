@@ -12,6 +12,12 @@ import {
   RankingConfig,
 } from "./rankingEngine";
 import { evaluateVote } from "./voteEngine";
+import {
+  evaluateRateLimit,
+  validateVoteRequestPayload,
+  VOTE_RATE_LIMIT_MAX,
+  VOTE_RATE_LIMIT_WINDOW_MS,
+} from "./securityGuard";
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -250,20 +256,47 @@ export const submitVote = onCall(async (request) => {
   const reason = request.data?.reason ? String(request.data.reason).trim().toLowerCase() : null;
   const explanation = String(request.data?.explanation ?? "").trim();
 
-  if (!locationId) {
-    throw new HttpsError("invalid-argument", "Location ID is required.");
+  const validationError = validateVoteRequestPayload({
+    locationId,
+    decision,
+    explanation,
+  });
+  if (validationError) {
+    throw new HttpsError("invalid-argument", validationError);
   }
 
   const userRef = db.collection("users").doc(voterUid);
   const locationRef = db.collection("locations").doc(locationId);
   const voteRef = locationRef.collection("votes").doc(voterUid);
+  const rateLimitRef = db.collection("rate_limits").doc(`${voterUid}_submitVote`);
 
   const outcome = await db.runTransaction(async (tx) => {
-    const [userSnap, locSnap, existingVoteSnap] = await Promise.all([
+    const [userSnap, locSnap, existingVoteSnap, rateSnap] = await Promise.all([
       tx.get(userRef),
       tx.get(locationRef),
       tx.get(voteRef),
+      tx.get(rateLimitRef),
     ]);
+
+    const now = Date.now();
+    const prevRate = rateSnap.exists
+      ? {
+          windowStartMs: Number(rateSnap.get("windowStartMs") ?? 0),
+          count: Number(rateSnap.get("count") ?? 0),
+        }
+      : null;
+    const rateResult = evaluateRateLimit(
+      prevRate,
+      now,
+      VOTE_RATE_LIMIT_MAX,
+      VOTE_RATE_LIMIT_WINDOW_MS
+    );
+    if (!rateResult.allowed) {
+      throw new HttpsError(
+        "resource-exhausted",
+        "Too many requests. Please wait a moment and try again."
+      );
+    }
 
     if (!locSnap.exists) {
       throw new HttpsError("not-found", "Location not found.");
@@ -290,7 +323,7 @@ export const submitVote = onCall(async (request) => {
       throw new HttpsError(evaluation.code, evaluation.message);
     }
 
-    const now = Date.now();
+    tx.set(rateLimitRef, rateResult.nextState);
     tx.set(voteRef, {
       locationId,
       reviewerId: voterUid,

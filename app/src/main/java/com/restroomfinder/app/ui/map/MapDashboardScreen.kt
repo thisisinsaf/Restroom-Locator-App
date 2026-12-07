@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Accessible
+import androidx.compose.material.icons.automirrored.outlined.Accessible
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Layers
@@ -204,6 +204,8 @@ fun MapDashboardScreen(
                             textColor = AndroidColor.WHITE,
                             textSize = 14.0,
                             circleRadius = 20.0,
+                            clusterRadius = 48L,
+                            clusterMaxZoom = 14L,
                             colorLevels = listOf(
                                 Pair(15, AndroidColor.parseColor("#DC2626")),
                                 Pair(5, AndroidColor.parseColor("#1D4ED8")),
@@ -347,7 +349,7 @@ fun MapDashboardScreen(
                         onClick = onToggleAccessibleFilter,
                         leadingIcon = {
                             Icon(
-                                imageVector = Icons.Outlined.Accessible,
+                                imageVector = Icons.AutoMirrored.Outlined.Accessible,
                                 contentDescription = null,
                                 modifier = Modifier.size(18.dp)
                             )
