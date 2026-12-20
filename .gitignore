@@ -16,6 +16,8 @@ captures/
 # Secrets & Local Config (NEVER COMMIT)
 local.properties
 app/google-services.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
 firebase/.env
 firebase/functions/node_modules/
 firebase/functions/lib/
