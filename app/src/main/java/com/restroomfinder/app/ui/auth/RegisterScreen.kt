@@ -38,6 +38,7 @@ import com.restroomfinder.app.R
 import com.restroomfinder.app.ui.components.AppTextButton
 import com.restroomfinder.app.ui.components.AppTextField
 import com.restroomfinder.app.ui.components.PrimaryButton
+import com.restroomfinder.app.ui.components.SecondaryButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,6 +51,7 @@ fun RegisterScreen(
     onTermsChanged: (Boolean) -> Unit,
     onSubmitRegister: () -> Unit,
     onBackToLoginClick: () -> Unit,
+    onGoogleSignInClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -205,6 +207,15 @@ fun RegisterScreen(
                 onClick = onSubmitRegister,
                 isLoading = state.isLoading,
                 modifier = Modifier.testTag("register_submit_button")
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            SecondaryButton(
+                text = stringResource(R.string.auth_continue_google),
+                onClick = onGoogleSignInClick,
+                enabled = !state.isLoading,
+                modifier = Modifier.testTag("register_google_button")
             )
 
             Spacer(modifier = Modifier.height(12.dp))

@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -161,6 +162,61 @@ class AuthRepositoryImpl @Inject constructor(
             } else {
                 AppResult.Error(AuthErrorMapper.mapLoginException(t))
             }
+        }
+    }
+
+    override suspend fun loginWithGoogle(idToken: String): AppResult<User> {
+        val trimmedToken = idToken.trim()
+        if (trimmedToken.isEmpty()) {
+            return AppResult.Error(AuthErrorMapper.GENERIC_ERROR_MESSAGE)
+        }
+
+        return try {
+            val credential = GoogleAuthProvider.getCredential(trimmedToken, null)
+            val result = firebaseAuth.signInWithCredential(credential).await()
+            val fbUser = result.user
+                ?: return AppResult.Error(AuthErrorMapper.GENERIC_ERROR_MESSAGE)
+
+            setGuestFlag(false)
+            localDevAuthStore.clearActiveSession()
+            lastDevUid = null
+
+            val docRef = firestore
+                .collection(FirestoreUserMapper.COLLECTION_USERS)
+                .document(fbUser.uid)
+            val snapshot = runCatching { docRef.get().await() }.getOrNull()
+
+            val user = if (snapshot != null && snapshot.exists()) {
+                FirestoreUserMapper.fromDocument(snapshot, fbUser)
+            } else {
+                val now = System.currentTimeMillis()
+                val displayName = fbUser.displayName?.trim()?.takeIf { it.length >= 2 }
+                    ?: fbUser.email?.substringBefore('@')?.takeIf { it.length >= 2 }
+                    ?: "Community User"
+                val newUser = User(
+                    uid = fbUser.uid,
+                    name = displayName,
+                    email = fbUser.email.orEmpty().trim().lowercase(),
+                    phone = null,
+                    avatarUrl = fbUser.photoUrl?.toString(),
+                    points = 0,
+                    rank = RankLevel.EXPLORER,
+                    role = UserRole.USER,
+                    locationsAdded = 0,
+                    locationsApproved = 0,
+                    ratingsCount = 0,
+                    reportsCount = 0,
+                    fcmToken = null,
+                    emailVerified = fbUser.isEmailVerified,
+                    createdAt = now,
+                    updatedAt = now
+                )
+                runCatching { docRef.set(FirestoreUserMapper.toFirestoreMap(newUser)).await() }
+                newUser
+            }
+            AppResult.Success(user)
+        } catch (t: Throwable) {
+            AppResult.Error(AuthErrorMapper.mapSocialLoginException(t))
         }
     }
 

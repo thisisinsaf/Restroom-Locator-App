@@ -6,7 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -21,9 +23,12 @@ import com.restroomfinder.app.ui.add.AddLocationScreen
 import com.restroomfinder.app.ui.add.AddLocationViewModel
 import com.restroomfinder.app.ui.auth.AuthViewModel
 import com.restroomfinder.app.ui.auth.ForgotPasswordScreen
+import com.restroomfinder.app.ui.auth.GoogleSignInHelper
+import com.restroomfinder.app.ui.auth.GoogleSignInOutcome
 import com.restroomfinder.app.ui.auth.LoginScreen
 import com.restroomfinder.app.ui.auth.RegisterScreen
 import com.restroomfinder.app.ui.auth.SplashScreen
+import kotlinx.coroutines.launch
 import com.restroomfinder.app.ui.map.MapDashboardScreen
 import com.restroomfinder.app.ui.map.MapDashboardViewModel
 import com.restroomfinder.app.ui.map.RateLocationSheet
@@ -159,6 +164,8 @@ fun RestroomAppScaffold(
             composable(Routes.LOGIN) {
                 val authViewModel: AuthViewModel = hiltViewModel()
                 val loginState by authViewModel.loginState.collectAsStateWithLifecycle()
+                val context = LocalContext.current
+                val coroutineScope = rememberCoroutineScope()
 
                 LaunchedEffect(loginState.loginSucceeded) {
                     if (loginState.loginSucceeded) {
@@ -187,6 +194,19 @@ fun RestroomAppScaffold(
                                 launchSingleTop = true
                             }
                         }
+                    },
+                    onGoogleSignInClick = {
+                        coroutineScope.launch {
+                            when (val outcome = GoogleSignInHelper.requestGoogleIdToken(context)) {
+                                is GoogleSignInOutcome.Success -> {
+                                    authViewModel.onGoogleIdTokenReceived(outcome.idToken, fromRegister = false)
+                                }
+                                is GoogleSignInOutcome.Failure -> {
+                                    authViewModel.onGoogleSignInError(outcome.message, fromRegister = false)
+                                }
+                                GoogleSignInOutcome.Cancelled -> Unit
+                            }
+                        }
                     }
                 )
             }
@@ -194,6 +214,8 @@ fun RestroomAppScaffold(
             composable(Routes.REGISTER) {
                 val authViewModel: AuthViewModel = hiltViewModel()
                 val registerState by authViewModel.registerState.collectAsStateWithLifecycle()
+                val context = LocalContext.current
+                val coroutineScope = rememberCoroutineScope()
 
                 LaunchedEffect(registerState.registerSucceeded) {
                     if (registerState.registerSucceeded) {
@@ -213,7 +235,20 @@ fun RestroomAppScaffold(
                     onConfirmPasswordChanged = authViewModel::onRegisterConfirmPasswordChanged,
                     onTermsChanged = authViewModel::onRegisterTermsChanged,
                     onSubmitRegister = authViewModel::submitRegister,
-                    onBackToLoginClick = { navController.popBackStack() }
+                    onBackToLoginClick = { navController.popBackStack() },
+                    onGoogleSignInClick = {
+                        coroutineScope.launch {
+                            when (val outcome = GoogleSignInHelper.requestGoogleIdToken(context)) {
+                                is GoogleSignInOutcome.Success -> {
+                                    authViewModel.onGoogleIdTokenReceived(outcome.idToken, fromRegister = true)
+                                }
+                                is GoogleSignInOutcome.Failure -> {
+                                    authViewModel.onGoogleSignInError(outcome.message, fromRegister = true)
+                                }
+                                GoogleSignInOutcome.Cancelled -> Unit
+                            }
+                        }
+                    }
                 )
             }
 

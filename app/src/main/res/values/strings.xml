@@ -17,6 +17,7 @@
     <string name="auth_login_button">Log in</string>
     <string name="auth_or_divider">or</string>
     <string name="auth_continue_guest">Continue as guest</string>
+    <string name="auth_continue_google">Continue with Google</string>
     <string name="auth_new_here_register">New here? Register</string>
 
     <!-- Auth — Register (03_Register) -->
@@ -301,4 +302,9 @@
     <string name="flag_accessibility_note_label">Details (optional)</string>
     <string name="flag_accessibility_note_hint">e.g., Ramp blocked or grab bars missing</string>
     <string name="flag_accessibility_submit">Submit flag</string>
+
+    <!-- Full-Screen Photo Viewer -->
+    <string name="photo_viewer_close">Close photo viewer</string>
+    <string name="photo_viewer_previous">Previous photo</string>
+    <string name="photo_viewer_next">Next photo</string>
 </resources>

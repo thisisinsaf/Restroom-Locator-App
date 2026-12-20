@@ -6,6 +6,6 @@ import org.junit.Test
 class Phase0SetupTest {
     @Test
     fun applicationPackageMatchesExpected() {
-        assertEquals("com.restroomfinder.app", BuildConfig.APPLICATION_ID)
+        assertEquals("com.restroomfind.app", BuildConfig.APPLICATION_ID)
     }
 }

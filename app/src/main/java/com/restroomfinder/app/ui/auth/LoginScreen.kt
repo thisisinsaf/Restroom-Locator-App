@@ -46,6 +46,7 @@ fun LoginScreen(
     onForgotPasswordClick: () -> Unit,
     onRegisterClick: () -> Unit,
     onContinueAsGuestClick: () -> Unit,
+    onGoogleSignInClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -175,6 +176,15 @@ fun LoginScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+
+            SecondaryButton(
+                text = stringResource(R.string.auth_continue_google),
+                onClick = onGoogleSignInClick,
+                enabled = !state.isLoading,
+                modifier = Modifier.testTag("login_google_button")
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
 
             SecondaryButton(
                 text = stringResource(R.string.auth_continue_guest),

@@ -22,7 +22,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.restroomfinder.app"
+        applicationId = "com.restroomfind.app"
         minSdk = 24
         targetSdk = 35
         versionCode = 1
@@ -31,11 +31,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         val mapboxAccessToken = localProps.getProperty("MAPBOX_ACCESS_TOKEN", "")
+        val googleWebClientId = localProps.getProperty("GOOGLE_WEB_CLIENT_ID", "")
         val useEmulator = localProps.getProperty("USE_FIREBASE_EMULATOR", "true").toBoolean()
         val emulatorHost = localProps.getProperty("FIREBASE_EMULATOR_HOST", "10.0.2.2")
 
         resValue("string", "mapbox_access_token", mapboxAccessToken)
         buildConfigField("String", "MAPBOX_ACCESS_TOKEN", "\"$mapboxAccessToken\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
         buildConfigField("Boolean", "USE_FIREBASE_EMULATOR", useEmulator.toString())
         buildConfigField("String", "FIREBASE_EMULATOR_HOST", "\"$emulatorHost\"")
     }
@@ -87,13 +89,16 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
-    // Firebase
+    // Firebase & Google Sign-In (Credential Manager)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.storage)
     implementation(libs.firebase.functions)
     implementation(libs.firebase.messaging)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     // Mapbox Maps SDK v11 + Compose + Location + Directions HTTP
     implementation(libs.mapbox.maps.android)

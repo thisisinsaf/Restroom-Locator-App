@@ -84,6 +84,25 @@ class Phase2AuthTest {
             return AppResult.Success(entry.second)
         }
 
+        override suspend fun loginWithGoogle(idToken: String): AppResult<User> {
+            if (idToken.isBlank()) {
+                return AppResult.Error(AuthErrorMapper.GENERIC_ERROR_MESSAGE)
+            }
+            if (idToken == "conflict_token") {
+                return AppResult.Error(AuthErrorMapper.ACCOUNT_EXISTS_DIFFERENT_METHOD_MESSAGE)
+            }
+            val user = User(
+                uid = "google_uid_1",
+                name = "Google User",
+                email = "google.user@example.com",
+                points = 0,
+                rank = RankLevel.EXPLORER,
+                role = UserRole.USER
+            )
+            session.value = SessionState.Authenticated(user)
+            return AppResult.Success(user)
+        }
+
         override suspend fun register(name: String, email: String, password: String): AppResult<User> {
             val parsed = AuthValidator.parseIdentifier(email)
                 ?: return AppResult.Error(AuthErrorMapper.INVALID_CREDENTIALS_MESSAGE)
@@ -339,5 +358,40 @@ class Phase2AuthTest {
         assertEquals(Routes.MAP, RouteGuard.resolveRedirect(Routes.REVIEW_QUEUE, SessionState.Authenticated(normalUser)))
 
         assertNull(RouteGuard.resolveRedirect(Routes.REVIEW_QUEUE, SessionState.Authenticated(reviewerUser)))
+    }
+
+    @Test
+    fun `Google sign-in succeeds from Login and Register screens`() = runTest {
+        val repo = FakeAuthRepository()
+        val vm = AuthViewModel(repo)
+
+        vm.onGoogleIdTokenReceived("valid_google_id_token", fromRegister = false)
+        assertTrue(vm.loginState.value.loginSucceeded)
+        assertNull(vm.loginState.value.generalError)
+
+        vm.onGoogleIdTokenReceived("valid_google_id_token", fromRegister = true)
+        assertTrue(vm.registerState.value.registerSucceeded)
+        assertNull(vm.registerState.value.generalError)
+    }
+
+    @Test
+    fun `Google sign-in maps credential collision and network errors without leaking provider names`() = runTest {
+        val repo = FakeAuthRepository()
+        val vm = AuthViewModel(repo)
+
+        vm.onGoogleIdTokenReceived("conflict_token", fromRegister = false)
+        assertFalse(vm.loginState.value.loginSucceeded)
+        assertEquals(AuthErrorMapper.ACCOUNT_EXISTS_DIFFERENT_METHOD_MESSAGE, vm.loginState.value.generalError)
+
+        val collisionEx = mockk<FirebaseAuthException>(relaxed = true)
+        every { collisionEx.errorCode } returns "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL"
+        assertEquals(
+            AuthErrorMapper.ACCOUNT_EXISTS_DIFFERENT_METHOD_MESSAGE,
+            AuthErrorMapper.mapSocialLoginException(collisionEx)
+        )
+
+        val networkMsg = AuthErrorMapper.mapSocialLoginException(ConnectException("refused"))
+        assertEquals(AuthErrorMapper.NETWORK_ERROR_MESSAGE, networkMsg)
+        assertFalse(networkMsg.lowercase().contains("firebase"))
     }
 }

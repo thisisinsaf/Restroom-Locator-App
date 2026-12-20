@@ -4,7 +4,6 @@ import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageMetadata
 import com.restroomfinder.app.BuildConfig
@@ -74,15 +73,25 @@ class UserRepositoryImpl @Inject constructor(
             }
         }
         return callbackFlow {
+            // NOTE: No server-side orderBy here. Combining whereEqualTo("submittedBy") with
+            // orderBy("createdAt") requires a composite Firestore index. Without it, the listener
+            // first emits the locally cached list and then the server rejects the query
+            // (FAILED_PRECONDITION), which previously flipped the UI to "No contributions yet".
+            // Sorting client-side avoids the index requirement entirely.
+            var hasDeliveredSnapshot = false
             val registration = firestore
                 .collection("locations")
                 .whereEqualTo("submittedBy", uid)
-                .orderBy("createdAt", Query.Direction.DESCENDING)
                 .addSnapshotListener { snapshot, error ->
                     if (error != null || snapshot == null) {
-                        trySend(emptyList())
+                        // Keep showing the last good list instead of wiping it on a transient error.
+                        if (!hasDeliveredSnapshot) {
+                            hasDeliveredSnapshot = true
+                            trySend(emptyList())
+                        }
                         return@addSnapshotListener
                     }
+                    hasDeliveredSnapshot = true
                     val list = snapshot.documents.map { doc ->
                         val accList = (doc.get("accessibility") as? List<*>)
                             ?.mapNotNull { it?.toString()?.let(AccessibilityFeature::fromWire) }
@@ -101,7 +110,7 @@ class UserRepositoryImpl @Inject constructor(
                             ratingCount = (doc.getLong("ratingCount") ?: 0L).toInt(),
                             createdAt = doc.getLong("createdAt") ?: 0L
                         )
-                    }
+                    }.sortedByDescending { it.createdAt }
                     trySend(list)
                 }
             awaitClose { registration.remove() }

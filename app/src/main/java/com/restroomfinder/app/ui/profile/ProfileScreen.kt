@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,7 +54,7 @@ import com.restroomfinder.app.ui.theme.AppTheme
 @Composable
 fun ProfileScreen(
     user: User,
-    contributions: List<RestroomLocation>,
+    contributions: List<RestroomLocation>?,
     onEditProfileClick: () -> Unit,
     onRankInfoClick: () -> Unit,
     onSettingsClick: () -> Unit,
@@ -226,7 +227,20 @@ fun ProfileScreen(
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
-                if (contributions.isEmpty()) {
+                if (contributions == null) {
+                    // First snapshot still loading — show a spinner, never the empty message.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.5.dp
+                        )
+                    }
+                } else if (contributions.isEmpty()) {
                     Text(
                         text = stringResource(R.string.profile_contributions_empty),
                         style = MaterialTheme.typography.bodySmall,

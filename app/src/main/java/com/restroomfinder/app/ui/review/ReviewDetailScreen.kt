@@ -1,6 +1,7 @@
 package com.restroomfinder.app.ui.review
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,6 +32,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -41,6 +46,7 @@ import com.restroomfinder.app.R
 import com.restroomfinder.app.domain.model.User
 import com.restroomfinder.app.domain.model.VoteDecision
 import com.restroomfinder.app.ui.auth.AuthErrorBanner
+import com.restroomfinder.app.ui.components.FullScreenImageViewerDialog
 import com.restroomfinder.app.ui.components.RestroomLoadingView
 import com.restroomfinder.app.ui.components.StatusBadge
 import com.restroomfinder.app.ui.theme.AppTheme
@@ -179,9 +185,11 @@ fun ReviewDetailScreen(
                 AuthErrorBanner(message = state.errorMessage, modifier = Modifier.fillMaxWidth())
             }
 
+            var fullScreenPhotoIndex by rememberSaveable(location.id) { mutableStateOf<Int?>(null) }
+
             if (location.photos.isNotEmpty()) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(location.photos) { url ->
+                    itemsIndexed(location.photos) { index, url ->
                         AsyncImage(
                             model = url,
                             contentDescription = location.name,
@@ -190,9 +198,20 @@ fun ReviewDetailScreen(
                                 .width(220.dp)
                                 .height(140.dp)
                                 .clip(MaterialTheme.shapes.medium)
+                                .clickable { fullScreenPhotoIndex = index }
                         )
                     }
                 }
+            }
+
+            val activePhotoIndex = fullScreenPhotoIndex
+            if (activePhotoIndex != null && location.photos.isNotEmpty()) {
+                FullScreenImageViewerDialog(
+                    imageUrls = location.photos,
+                    initialIndex = activePhotoIndex,
+                    contentDescription = location.name,
+                    onDismiss = { fullScreenPhotoIndex = null }
+                )
             }
 
             Row(

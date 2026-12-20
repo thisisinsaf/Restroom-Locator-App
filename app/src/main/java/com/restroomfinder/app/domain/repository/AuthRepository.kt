@@ -12,6 +12,7 @@ interface AuthRepository {
     val currentUserId: String?
 
     suspend fun login(email: String, password: String): AppResult<User>
+    suspend fun loginWithGoogle(idToken: String): AppResult<User>
     suspend fun register(name: String, email: String, password: String): AppResult<User>
     suspend fun sendPasswordResetEmail(email: String): AppResult<Unit>
     suspend fun sendEmailVerification(): AppResult<Unit>

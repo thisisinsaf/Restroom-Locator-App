@@ -16,8 +16,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -48,19 +50,31 @@ class ProfileViewModel @Inject constructor(
             initialValue = null
         )
 
-    val contributions: StateFlow<List<RestroomLocation>> =
+    /**
+     * `null` = still loading (first snapshot not received yet), so the UI never flashes
+     * "No contributions yet" before real data arrives.
+     *
+     * We key the Firestore listener on the user's UID only (`distinctUntilChanged`). Previously,
+     * every `users/{uid}` update (points, `locationsAdded` increment from the Cloud Function,
+     * FCM token sync, etc.) re-emitted the user object and tore down + recreated the
+     * contributions listener, causing a visible flicker.
+     */
+    val contributions: StateFlow<List<RestroomLocation>?> =
         authRepository.currentUser
-            .flatMapLatest { user ->
-                if (user == null || user.uid.isBlank()) {
+            .map { user -> user?.uid?.takeIf { it.isNotBlank() } }
+            .distinctUntilChanged()
+            .flatMapLatest { uid ->
+                if (uid == null) {
                     flowOf(emptyList())
                 } else {
-                    userRepository.observeUserContributions(user.uid)
+                    userRepository.observeUserContributions(uid)
                 }
             }
+            .distinctUntilChanged()
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
-                initialValue = emptyList()
+                initialValue = null
             )
 
     private val _editState = MutableStateFlow(EditProfileUiState())

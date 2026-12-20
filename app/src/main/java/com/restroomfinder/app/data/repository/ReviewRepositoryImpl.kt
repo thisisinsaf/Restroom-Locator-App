@@ -29,16 +29,22 @@ class ReviewRepositoryImpl @Inject constructor(
 ) : ReviewRepository {
 
     override fun observePendingQueue(): Flow<List<RestroomLocation>> = callbackFlow {
+        var hasDeliveredSnapshot = false
         val registration = firestore
             .collection(LocationRepositoryImpl.COLLECTION_LOCATIONS)
             .whereEqualTo("status", LocationStatus.PENDING.wireValue)
-            .orderBy("createdAt", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null || snapshot == null) {
-                    trySend(emptyList())
+                    if (!hasDeliveredSnapshot) {
+                        hasDeliveredSnapshot = true
+                        trySend(emptyList())
+                    }
                     return@addSnapshotListener
                 }
-                val list = snapshot.documents.mapNotNull(::fromDocument)
+                hasDeliveredSnapshot = true
+                val list = snapshot.documents
+                    .mapNotNull(::fromDocument)
+                    .sortedByDescending { it.createdAt }
                 trySend(list)
             }
         awaitClose { registration.remove() }

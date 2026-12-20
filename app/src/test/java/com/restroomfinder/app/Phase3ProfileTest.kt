@@ -1,5 +1,7 @@
 package com.restroomfinder.app
 
+import app.cash.turbine.test
+
 import com.restroomfinder.app.domain.model.RankLevel
 import com.restroomfinder.app.domain.model.RestroomLocation
 import com.restroomfinder.app.domain.model.SessionState
@@ -43,13 +45,21 @@ class Phase3ProfileTest {
         Dispatchers.resetMain()
     }
 
-    private class FakeUserRepository(initialUser: User) : UserRepository {
+    private class FakeUserRepository(
+        initialUser: User,
+        private val contributionsFlow: Flow<List<RestroomLocation>> = flowOf(emptyList())
+    ) : UserRepository {
         private val userState = MutableStateFlow<User?>(initialUser)
         var updateCalls = 0
             private set
+        var contributionSubscribeCalls = 0
+            private set
 
         override fun observeUserProfile(uid: String): Flow<User?> = userState
-        override fun observeUserContributions(uid: String): Flow<List<RestroomLocation>> = flowOf(emptyList())
+        override fun observeUserContributions(uid: String): Flow<List<RestroomLocation>> {
+            contributionSubscribeCalls++
+            return contributionsFlow
+        }
 
         override suspend fun updateProfile(uid: String, name: String): AppResult<Unit> {
             updateCalls++
@@ -76,12 +86,13 @@ class Phase3ProfileTest {
     }
 
     private class StubAuthRepo(user: User) : AuthRepository {
-        private val userFlow = MutableStateFlow<User?>(user)
+        val userFlow = MutableStateFlow<User?>(user)
         override val sessionState: Flow<SessionState> = flowOf(SessionState.Authenticated(user))
         override val currentUser: Flow<User?> = userFlow
         override val isAuthenticated: Boolean = true
         override val currentUserId: String = user.uid
         override suspend fun login(email: String, password: String): AppResult<User> = AppResult.Success(userFlow.value!!)
+        override suspend fun loginWithGoogle(idToken: String): AppResult<User> = AppResult.Success(userFlow.value!!)
         override suspend fun register(name: String, email: String, password: String): AppResult<User> = AppResult.Success(userFlow.value!!)
         override suspend fun sendPasswordResetEmail(email: String): AppResult<Unit> = AppResult.Success(Unit)
         override suspend fun sendEmailVerification(): AppResult<Unit> = AppResult.Success(Unit)
@@ -137,5 +148,29 @@ class Phase3ProfileTest {
 
         vm.removeAvatar("u1")
         assertNull(vm.editState.value.avatarUrl)
+    }
+
+    @Test
+    fun `ProfileViewModel contributions starts loading and does not re-subscribe when user metadata updates`() = runTest {
+        val initialUser = User(uid = "u1", name = "Insaf Ali", points = 10, locationsAdded = 1)
+        val contribution = RestroomLocation(id = "loc_1", name = "Gulshan Park Restroom", submittedBy = "u1")
+        val contributionsFlow = MutableStateFlow(listOf(contribution))
+        val userRepo = FakeUserRepository(initialUser, contributionsFlow)
+        val authRepo = StubAuthRepo(initialUser)
+        val vm = ProfileViewModel(authRepo, userRepo)
+
+        // Before first collection, initialValue is null (loading) so empty text never flashes
+        assertNull(vm.contributions.value)
+
+        vm.contributions.test {
+            val loaded = expectMostRecentItem()
+            assertEquals(listOf(contribution), loaded)
+            assertEquals(1, userRepo.contributionSubscribeCalls)
+
+            // Updating points / locationsAdded for the same uid must NOT tear down & recreate the listener
+            authRepo.userFlow.value = initialUser.copy(points = 35, locationsAdded = 2)
+            assertEquals(1, userRepo.contributionSubscribeCalls)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 }

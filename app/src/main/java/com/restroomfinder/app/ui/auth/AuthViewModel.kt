@@ -134,6 +134,53 @@ class AuthViewModel @Inject constructor(
         _loginState.update { it.copy(loginSucceeded = false) }
     }
 
+    fun onGoogleIdTokenReceived(idToken: String, fromRegister: Boolean = false) {
+        if (fromRegister && _registerState.value.isLoading) return
+        if (!fromRegister && _loginState.value.isLoading) return
+
+        viewModelScope.launch {
+            if (fromRegister) {
+                _registerState.update { it.copy(isLoading = true, generalError = null) }
+            } else {
+                _loginState.update { it.copy(isLoading = true, generalError = null) }
+            }
+
+            when (val result = authRepository.loginWithGoogle(idToken)) {
+                is AppResult.Success -> {
+                    if (fromRegister) {
+                        _registerState.update {
+                            it.copy(
+                                isLoading = false,
+                                password = "",
+                                confirmPassword = "",
+                                registerSucceeded = true
+                            )
+                        }
+                    } else {
+                        _loginState.update {
+                            it.copy(isLoading = false, password = "", loginSucceeded = true)
+                        }
+                    }
+                }
+                is AppResult.Error -> {
+                    if (fromRegister) {
+                        _registerState.update { it.copy(isLoading = false, generalError = result.message) }
+                    } else {
+                        _loginState.update { it.copy(isLoading = false, generalError = result.message) }
+                    }
+                }
+            }
+        }
+    }
+
+    fun onGoogleSignInError(message: String, fromRegister: Boolean = false) {
+        if (fromRegister) {
+            _registerState.update { it.copy(isLoading = false, generalError = message) }
+        } else {
+            _loginState.update { it.copy(isLoading = false, generalError = message) }
+        }
+    }
+
     // --- Register Handlers (with live inline validation) ---
     fun onRegisterNameChanged(name: String) {
         _registerState.update { state ->

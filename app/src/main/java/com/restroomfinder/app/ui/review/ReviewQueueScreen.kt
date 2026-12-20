@@ -12,7 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FactCheck
+import androidx.compose.material.icons.automirrored.outlined.FactCheck
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -103,7 +103,7 @@ fun ReviewQueueScreen(
                 state.isLoading -> RestroomLoadingView()
                 state.filteredPending.isEmpty() -> RestroomEmptyView(
                     message = stringResource(R.string.review_queue_empty),
-                    icon = Icons.Outlined.FactCheck
+                    icon = Icons.AutoMirrored.Outlined.FactCheck
                 )
                 else -> {
                     LazyColumn(

@@ -17,6 +17,7 @@
     <string name="auth_login_button">লগ ইন</string>
     <string name="auth_or_divider">অথবা</string>
     <string name="auth_continue_guest">গেস্ট হিসেবে চালিয়ে যান</string>
+    <string name="auth_continue_google">গুগল দিয়ে চালিয়ে যান</string>
     <string name="auth_new_here_register">নতুন ব্যবহারকারী? রেজিস্টার করুন</string>
 
     <!-- Auth — Register (03_Register) -->
@@ -301,4 +302,9 @@
     <string name="flag_accessibility_note_label">বিস্তারিত (ঐচ্ছিক)</string>
     <string name="flag_accessibility_note_hint">যেমন: র‍্যাম্প বন্ধ বা গ্র্যাব বার নেই</string>
     <string name="flag_accessibility_submit">রিপোর্ট জমা দিন</string>
+
+    <!-- Full-Screen Photo Viewer -->
+    <string name="photo_viewer_close">ছবি ভিউয়ার বন্ধ করুন</string>
+    <string name="photo_viewer_previous">পূর্ববর্তী ছবি</string>
+    <string name="photo_viewer_next">পরবর্তী ছবি</string>
 </resources>

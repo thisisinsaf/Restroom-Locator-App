@@ -1,6 +1,7 @@
 package com.restroomfinder.app.ui.map
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -54,6 +55,7 @@ import com.restroomfinder.app.domain.model.AccessibilityFeature
 import com.restroomfinder.app.domain.model.GenderType
 import com.restroomfinder.app.domain.model.RestroomLocation
 import com.restroomfinder.app.domain.model.WalkingRoute
+import com.restroomfinder.app.ui.components.FullScreenImageViewerDialog
 import com.restroomfinder.app.ui.components.PrimaryButton
 import com.restroomfinder.app.ui.components.SecondaryButton
 import com.restroomfinder.app.ui.components.StatusBadge
@@ -88,6 +90,7 @@ fun LocationDetailSheet(
         mutableStateOf(location.accessibility.firstOrNull() ?: AccessibilityFeature.WHEELCHAIR_ACCESS)
     }
     var flagNote by rememberSaveable { mutableStateOf("") }
+    var fullScreenPhotoIndex by rememberSaveable { mutableStateOf<Int?>(null) }
 
     val originLat = userLat ?: manualStartPoint?.lat ?: GeoUtils.DEFAULT_DHAKA_LAT
     val originLng = userLng ?: manualStartPoint?.lng ?: GeoUtils.DEFAULT_DHAKA_LNG
@@ -113,7 +116,7 @@ fun LocationDetailSheet(
             // Photos Carousel or Placeholder
             if (location.photos.isNotEmpty()) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(location.photos) { url ->
+                    itemsIndexed(location.photos) { index, url ->
                         AsyncImage(
                             model = url,
                             contentDescription = location.name,
@@ -122,6 +125,7 @@ fun LocationDetailSheet(
                                 .width(220.dp)
                                 .height(132.dp)
                                 .clip(MaterialTheme.shapes.medium)
+                                .clickable { fullScreenPhotoIndex = index }
                         )
                     }
                 }
@@ -381,6 +385,16 @@ fun LocationDetailSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+
+    val activePhotoIndex = fullScreenPhotoIndex
+    if (activePhotoIndex != null && location.photos.isNotEmpty()) {
+        FullScreenImageViewerDialog(
+            imageUrls = location.photos,
+            initialIndex = activePhotoIndex,
+            contentDescription = location.name,
+            onDismiss = { fullScreenPhotoIndex = null }
+        )
     }
 
     if (showFlagDialog) {

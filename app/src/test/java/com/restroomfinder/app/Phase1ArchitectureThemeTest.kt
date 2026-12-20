@@ -64,6 +64,7 @@ class Phase1ArchitectureThemeTest {
         override val isAuthenticated: Boolean get() = state.value is SessionState.Authenticated
         override val currentUserId: String? get() = (state.value as? SessionState.Authenticated)?.user?.uid
         override suspend fun login(email: String, password: String): AppResult<User> = AppResult.Error("stub")
+        override suspend fun loginWithGoogle(idToken: String): AppResult<User> = AppResult.Error("stub")
         override suspend fun register(name: String, email: String, password: String): AppResult<User> = AppResult.Error("stub")
         override suspend fun sendPasswordResetEmail(email: String): AppResult<Unit> = AppResult.Success(Unit)
         override suspend fun sendEmailVerification(): AppResult<Unit> = AppResult.Success(Unit)

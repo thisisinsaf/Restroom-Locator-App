@@ -32,6 +32,10 @@ object AuthErrorMapper {
         "An account with these details already exists. Try logging in or resetting your password"
     const val WEAK_PASSWORD_MESSAGE =
         "Password must be at least 8 characters long and include at least one letter and one number"
+    const val ACCOUNT_EXISTS_DIFFERENT_METHOD_MESSAGE =
+        "An account with this email already exists. Please sign in with your original login method"
+    const val GOOGLE_SIGN_IN_NOT_CONFIGURED_MESSAGE =
+        "Google sign-in is not configured yet. Please sign in with email or phone for now"
 
     private val LOGIN_INVALID_CODES = setOf(
         "ERROR_INVALID_CREDENTIAL",
@@ -143,5 +147,22 @@ object AuthErrorMapper {
         if (isNetworkOrConnectionError(throwable)) return NETWORK_ERROR_MESSAGE
         if (isTooManyRequests(throwable)) return TOO_MANY_ATTEMPTS_MESSAGE
         return GENERIC_ERROR_MESSAGE
+    }
+
+    fun mapSocialLoginException(throwable: Throwable): String {
+        if (isNetworkOrConnectionError(throwable)) return NETWORK_ERROR_MESSAGE
+        if (isTooManyRequests(throwable)) return TOO_MANY_ATTEMPTS_MESSAGE
+
+        val chain = causeChain(throwable)
+        if (chain.any { it is FirebaseAuthUserCollisionException }) {
+            return ACCOUNT_EXISTS_DIFFERENT_METHOD_MESSAGE
+        }
+
+        return when (findAuthErrorCode(throwable)) {
+            "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL",
+            "ERROR_EMAIL_ALREADY_IN_USE" -> ACCOUNT_EXISTS_DIFFERENT_METHOD_MESSAGE
+            "ERROR_USER_DISABLED" -> INVALID_CREDENTIALS_MESSAGE
+            else -> GENERIC_ERROR_MESSAGE
+        }
     }
 }
