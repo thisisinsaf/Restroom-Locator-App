@@ -6,17 +6,17 @@
 |---|---|---|---|---|
 | QA-00 | Project Setup, Hilt, BuildConfig, Mapbox | `Phase0SetupTest` | High | PASS |
 | QA-01 | Architecture, Models, M3 Light/Dark Theme, DataStore | `Phase1ArchitectureThemeTest` | High | PASS |
-| QA-02 | Auth (Email + BD Phone, Validation, Error Mapping, Session) | `Phase2AuthTest`, `LoginScreenUiTest` | High | PASS |
-| QA-03 | Profile Edit, Avatar Compression & Size/Type Limits | `Phase3ProfileTest` | High | PASS |
-| QA-04 | Mapbox Dashboard, Approved-Only Query, Clustering, Style Switch | `Phase4MapDashboardTest` | High | PASS |
-| QA-05 | Add Location Form, GPS Pin, Room Drafts, Offline WorkManager | `Phase5AddLocationTest` | High | PASS |
-| QA-06 | Rate (1–5 Single Doc) & Report Submission | `Phase6RateReportTest` | High | PASS |
-| QA-07 | Community Review System (2-Distinct-Reviewer Voting, Anti-Fraud) | `Phase7CommunityReviewTest` | High | PASS |
-| QA-08 | Notifications (Review Tasks, Personal Alerts, Unread Badge) | `Phase8NotificationsTest` | High | PASS |
-| QA-09 | Ranking System (Points, Daily Caps, Auto Rank-Up, Reviewer Unlock) | `Phase9RankingTest` | Medium | PASS |
-| QA-10 | Combinable Filters, In-App Walking Directions, Manual Start, Flag | `Phase10FiltersDirectionsTest` | High | PASS |
-| QA-11 | Security Rules, Rate Limiting, SafeErrorMapper, EN↔BN Parity | `Phase11PolishSecurityTest` | High | PASS |
-| QA-12 | Release Integration (Concurrent Voting, Limits, Role Enforcement) | `Phase12ReleaseIntegrationTest` | High | PASS |
+| QA-02 | Auth (Email + BD Phone + Google Sign-In, Delete Account, Error Mapping) | `Phase2AuthTest`, `LoginScreenUiTest` | High | PASS |
+| QA-03 | Profile Edit, Avatar Compression, My Contributions (No Flicker), Pull-to-Refresh, Animated Rank | `Phase3ProfileTest` | High | PASS |
+| QA-04 | Mapbox Dashboard, Approved-Only Query, Clustering, Style Switch, Auto-Center GPS, Live Distance FAB | `Phase4MapDashboardTest` | High | PASS |
+| QA-05 | Add Location Form, GPS Pin + Haptics, Room Drafts, Offline WorkManager | `Phase5AddLocationTest` | High | PASS |
+| QA-06 | Rate (1–5 Single Doc + Haptics) & Report Submission | `Phase6RateReportTest` | High | PASS |
+| QA-07 | Community Review System (2-Distinct-Reviewer Voting, Hold-to-Confirm, Anti-Fraud, Pull-to-Refresh) | `Phase7CommunityReviewTest` | High | PASS |
+| QA-08 | Notifications (Sliding Pill Tabs, Skeleton Handoff, Pull-to-Refresh, Real-Time Unread Badge) | `Phase8NotificationsTest` | High | PASS |
+| QA-09 | Ranking System (Points, Daily Caps, Auto Rank-Up, Reviewer Unlock Motivator) | `Phase9RankingTest` | Medium | PASS |
+| QA-10 | Combinable Filters + Count Badge + Smart Recovery Pill, Auto-Fit Walking Route + Slim ETA Banner, Full-Screen Swipeable Photos | `Phase10FiltersDirectionsTest` | High | PASS |
+| QA-11 | Security Rules, Rate Limiting, SafeErrorMapper, EN↔BN Parity (100%) | `Phase11PolishSecurityTest` | High | PASS |
+| QA-12 | Release Integration (51/51 Unit Tests, R8 Minified Release Build, Cloud Functions TypeScript Build) | `Phase12ReleaseIntegrationTest` | High | PASS |
 
 ---
 
