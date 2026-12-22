@@ -6,6 +6,7 @@ import com.restroomfinder.app.domain.model.AppNotification
 import com.restroomfinder.app.domain.repository.NotificationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,6 +25,7 @@ enum class AlertsTab {
 
 data class NotificationsUiState(
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val selectedTab: AlertsTab = AlertsTab.PERSONAL,
     val reviewTasks: List<AppNotification> = emptyList(),
     val personalNotifications: List<AppNotification> = emptyList(),
@@ -41,23 +44,27 @@ class NotificationsViewModel @Inject constructor(
 
     private val userContext = MutableStateFlow<Pair<String, Boolean>>("" to false)
     private val selectedTab = MutableStateFlow(AlertsTab.PERSONAL)
+    private val refreshTick = MutableStateFlow(0)
+    private val _isRefreshing = MutableStateFlow(false)
 
     val uiState: StateFlow<NotificationsUiState> =
         combine(
-            userContext.flatMapLatest { (uid, isRev) ->
+            combine(userContext, refreshTick) { ctx, _ -> ctx }.flatMapLatest { (uid, isRev) ->
                 if (uid.isBlank() || !isRev) flowOf(emptyList())
                 else notificationRepository.observeReviewerTaskNotifications(uid)
             },
-            userContext.flatMapLatest { (uid, _) ->
+            combine(userContext, refreshTick) { ctx, _ -> ctx }.flatMapLatest { (uid, _) ->
                 if (uid.isBlank()) flowOf(emptyList())
                 else notificationRepository.observePersonalNotifications(uid)
             },
             selectedTab,
-            userContext
-        ) { reviewTasks, personal, tab, (_, isRev) ->
+            userContext,
+            _isRefreshing
+        ) { reviewTasks, personal, tab, (_, isRev), refreshing ->
             val effectiveTab = if (!isRev && tab == AlertsTab.REVIEW_TASKS) AlertsTab.PERSONAL else tab
             NotificationsUiState(
                 isLoading = false,
+                isRefreshing = refreshing,
                 selectedTab = effectiveTab,
                 reviewTasks = reviewTasks,
                 personalNotifications = personal,
@@ -68,6 +75,16 @@ class NotificationsViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = NotificationsUiState(isLoading = true)
         )
+
+    fun refreshNotifications() {
+        if (_isRefreshing.value) return
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            refreshTick.update { it + 1 }
+            delay(450L)
+            _isRefreshing.value = false
+        }
+    }
 
     fun bindUser(uid: String, isReviewer: Boolean) {
         val current = userContext.value

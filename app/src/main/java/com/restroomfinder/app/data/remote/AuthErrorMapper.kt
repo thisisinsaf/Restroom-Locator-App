@@ -36,6 +36,8 @@ object AuthErrorMapper {
         "An account with this email already exists. Please sign in with your original login method"
     const val GOOGLE_SIGN_IN_NOT_CONFIGURED_MESSAGE =
         "Google sign-in is not configured yet. Please sign in with email or phone for now"
+    const val REQUIRES_RECENT_LOGIN_MESSAGE =
+        "For your security, please log out and log back in before deleting your account"
 
     private val LOGIN_INVALID_CODES = setOf(
         "ERROR_INVALID_CREDENTIAL",
@@ -164,5 +166,14 @@ object AuthErrorMapper {
             "ERROR_USER_DISABLED" -> INVALID_CREDENTIALS_MESSAGE
             else -> GENERIC_ERROR_MESSAGE
         }
+    }
+
+    fun mapDeleteAccountException(throwable: Throwable): String {
+        if (isNetworkOrConnectionError(throwable)) return NETWORK_ERROR_MESSAGE
+        if (isTooManyRequests(throwable)) return TOO_MANY_ATTEMPTS_MESSAGE
+        if (findAuthErrorCode(throwable) == "ERROR_REQUIRES_RECENT_LOGIN") {
+            return REQUIRES_RECENT_LOGIN_MESSAGE
+        }
+        return GENERIC_ERROR_MESSAGE
     }
 }

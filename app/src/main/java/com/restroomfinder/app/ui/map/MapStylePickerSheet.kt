@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.restroomfinder.app.R
 import com.restroomfinder.app.domain.model.MapStyleOption
+import com.restroomfinder.app.ui.components.squashOnPress
 
 /**
  * 06_Map_Style_Picker: Streets and Satellite ONLY (no dark map style option).
@@ -108,7 +109,9 @@ private fun StyleOptionCard(
             width = if (selected) 2.dp else 1.dp,
             color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
         ),
-        modifier = modifier.clickable(onClick = onClick)
+        modifier = modifier
+            .squashOnPress()
+            .clickable(onClick = onClick)
     ) {
         Column(
             modifier = Modifier

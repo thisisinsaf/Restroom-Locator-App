@@ -1,5 +1,7 @@
 package com.restroomfinder.app.ui.review
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,19 +12,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FactCheck
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,8 +36,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.restroomfinder.app.R
 import com.restroomfinder.app.domain.model.RestroomLocation
+import com.restroomfinder.app.ui.components.CategoryFlatBadge
 import com.restroomfinder.app.ui.components.RestroomEmptyView
-import com.restroomfinder.app.ui.components.RestroomLoadingView
+import com.restroomfinder.app.ui.components.SkeletonCardList
+import com.restroomfinder.app.ui.components.SlidingPillTabBar
 import com.restroomfinder.app.ui.theme.AppTheme
 import com.restroomfinder.app.util.VotingStateMachine
 import java.text.DateFormat
@@ -50,7 +56,8 @@ fun ReviewQueueScreen(
     currentUserUid: String,
     onFilterSelected: (ReviewQueueFilter) -> Unit,
     onLocationClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRefresh: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -75,50 +82,56 @@ fun ReviewQueueScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Filter Chips Row
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilterChip(
-                    selected = state.selectedFilter == ReviewQueueFilter.ALL,
-                    onClick = { onFilterSelected(ReviewQueueFilter.ALL) },
-                    label = { Text(stringResource(R.string.review_filter_all, state.allPending.size)) }
-                )
-                FilterChip(
-                    selected = state.selectedFilter == ReviewQueueFilter.NEEDS_MY_VOTE,
-                    onClick = { onFilterSelected(ReviewQueueFilter.NEEDS_MY_VOTE) },
-                    label = { Text(stringResource(R.string.review_filter_needs_vote)) }
-                )
-                FilterChip(
-                    selected = state.selectedFilter == ReviewQueueFilter.DUPLICATES,
-                    onClick = { onFilterSelected(ReviewQueueFilter.DUPLICATES) },
-                    label = { Text(stringResource(R.string.review_filter_duplicates)) }
-                )
-            }
+            // Sliding Pill Tab Bar for Review Queue filters
+            val filterOptions = listOf(
+                ReviewQueueFilter.ALL to stringResource(R.string.review_filter_all, state.allPending.size),
+                ReviewQueueFilter.NEEDS_MY_VOTE to stringResource(R.string.review_filter_needs_vote),
+                ReviewQueueFilter.DUPLICATES to stringResource(R.string.review_filter_duplicates)
+            )
+            val selectedTabIndex = filterOptions.indexOfFirst { it.first == state.selectedFilter }
+                .coerceAtLeast(0)
 
-            when {
-                state.isLoading -> RestroomLoadingView()
-                state.filteredPending.isEmpty() -> RestroomEmptyView(
-                    message = stringResource(R.string.review_queue_empty),
-                    icon = Icons.AutoMirrored.Outlined.FactCheck
-                )
-                else -> {
-                    LazyColumn(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(state.filteredPending, key = { it.id }) { loc ->
-                            val alreadyVoted = VotingStateMachine.hasUserVoted(loc, currentUserUid)
-                            PendingReviewCard(
-                                location = loc,
-                                alreadyVoted = alreadyVoted,
-                                isOwnSubmission = loc.submittedBy == currentUserUid,
-                                onClick = { onLocationClick(loc.id) }
-                            )
+            SlidingPillTabBar(
+                items = filterOptions.map { it.second },
+                selectedIndex = selectedTabIndex,
+                onSelect = { idx -> onFilterSelected(filterOptions[idx].first) },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+            )
+
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Crossfade(
+                    targetState = state.isLoading,
+                    animationSpec = tween(durationMillis = 220),
+                    label = "review_queue_skeleton_handoff",
+                    modifier = Modifier.fillMaxSize()
+                ) { loading ->
+                    when {
+                        loading -> SkeletonCardList(count = 4)
+                        state.filteredPending.isEmpty() -> RestroomEmptyView(
+                            message = stringResource(R.string.review_queue_empty),
+                            icon = Icons.AutoMirrored.Outlined.FactCheck,
+                            modifier = Modifier.verticalScroll(rememberScrollState())
+                        )
+                        else -> {
+                            LazyColumn(
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                items(state.filteredPending, key = { it.id }) { loc ->
+                                    val alreadyVoted = VotingStateMachine.hasUserVoted(loc, currentUserUid)
+                                    PendingReviewCard(
+                                        location = loc,
+                                        alreadyVoted = alreadyVoted,
+                                        isOwnSubmission = loc.submittedBy == currentUserUid,
+                                        onClick = { onLocationClick(loc.id) }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -157,16 +170,21 @@ private fun PendingReviewCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                CategoryFlatBadge(
+                    category = location.category,
+                    size = 36.dp,
+                    iconSize = 18.dp
+                )
                 Text(
                     text = location.name,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                    modifier = Modifier.weight(1f)
                 )
 
                 Surface(

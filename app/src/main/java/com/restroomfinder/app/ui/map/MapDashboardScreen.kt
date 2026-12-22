@@ -6,12 +6,27 @@ import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,9 +39,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Accessible
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.FilterAltOff
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.NearMe
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
@@ -34,8 +51,12 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Woman
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,13 +75,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
 import com.google.gson.JsonPrimitive
 import com.mapbox.geojson.Point
+import com.mapbox.maps.CameraOptions
+import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.Style
 import com.mapbox.maps.dsl.cameraOptions
 import com.mapbox.maps.extension.compose.MapEffect
@@ -81,13 +107,18 @@ import com.restroomfinder.app.domain.model.GenderType
 import com.restroomfinder.app.domain.model.MapStyleOption
 import com.restroomfinder.app.domain.model.RestroomLocation
 import com.restroomfinder.app.ui.components.AppTextButton
+import com.restroomfinder.app.ui.components.CategoryIconSpec
+import com.restroomfinder.app.ui.components.squashOnPress
 import com.restroomfinder.app.util.GeoUtils
+
+private val QUICK_DHAKA_REGIONS = listOf("Gulshan", "Banani", "Dhanmondi", "Uttara", "Mirpur")
 
 /**
  * 05_Map_Dashboard: Mapbox Compose interactive map showing ONLY approved locations,
  * native marker clustering, Streets/Satellite style switcher, search bar, filter chips,
  * zoom controls, "My location", "Nearest restroom" FAB, and Location Detail bottom sheet.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MapDashboardScreen(
     uiState: MapDashboardUiState,
@@ -115,8 +146,11 @@ fun MapDashboardScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     var showStylePicker by rememberSaveable { mutableStateOf(false) }
     var showFilterSheet by rememberSaveable { mutableStateOf(false) }
+    var isSearchExpanded by rememberSaveable { mutableStateOf(false) }
+    var hasAutoCenteredOnGps by rememberSaveable { mutableStateOf(false) }
     var showPermissionRationale by rememberSaveable { mutableStateOf(false) }
     var permissionDeniedBanner by rememberSaveable { mutableStateOf(false) }
 
@@ -159,7 +193,38 @@ fun MapDashboardScreen(
         }
     }
 
-    val pinBitmap = remember { MapMarkerBitmapFactory.createRestroomPinBitmap() }
+    // Auto-center Mapbox camera smoothly the first time GPS permission is granted and coordinates arrive
+    LaunchedEffect(hasLocationPermission, uiState.userLat, uiState.userLng) {
+        val lat = uiState.userLat
+        val lng = uiState.userLng
+        if (hasLocationPermission && !hasAutoCenteredOnGps && lat != null && lng != null) {
+            hasAutoCenteredOnGps = true
+            mapViewportState.flyTo(
+                cameraOptions {
+                    center(Point.fromLngLat(lng, lat))
+                    zoom(15.0)
+                }
+            )
+        }
+    }
+
+    val nearestDistanceText = remember(
+        uiState.locations,
+        uiState.userLat,
+        uiState.userLng,
+        uiState.manualStartPoint
+    ) {
+        val originLat = uiState.userLat ?: uiState.manualStartPoint?.lat ?: GeoUtils.DEFAULT_DHAKA_LAT
+        val originLng = uiState.userLng ?: uiState.manualStartPoint?.lng ?: GeoUtils.DEFAULT_DHAKA_LNG
+        val nearest = GeoUtils.findNearest(originLat, originLng, uiState.locations)
+        nearest?.let {
+            val meters = GeoUtils.distanceMeters(originLat, originLng, it.lat, it.lng)
+            GeoUtils.formatDistance(meters)
+        }
+    }
+
+    val categoryBitmaps = remember(context) { MapMarkerBitmapFactory.createAllCategoryBitmaps(context) }
+    val defaultPinBitmap = categoryBitmaps.getValue(CategoryIconSpec.PUBLIC)
 
     val styleUri = when (uiState.mapStyle) {
         MapStyleOption.STREETS -> Style.MAPBOX_STREETS
@@ -170,12 +235,13 @@ fun MapDashboardScreen(
         uiState.locations.associateBy { it.id }
     }
 
-    val pointAnnotations = remember(uiState.locations, pinBitmap) {
+    val pointAnnotations = remember(uiState.locations, categoryBitmaps) {
         uiState.locations.map { loc ->
+            val iconBitmap = categoryBitmaps[CategoryIconSpec.fromCategory(loc.category)] ?: defaultPinBitmap
             PointAnnotationOptions()
                 .withPoint(Point.fromLngLat(loc.lng, loc.lat))
-                .withIconImage(pinBitmap)
-                .withIconSize(0.55)
+                .withIconImage(iconBitmap)
+                .withIconSize(0.58)
                 .withData(JsonPrimitive(loc.id))
         }
     }
@@ -239,8 +305,24 @@ fun MapDashboardScreen(
                     }
             }
 
-            // In-app walking route polyline when active
+            // Auto-fit Mapbox camera to walking route so start + destination both fit on screen
             val activeRoute = uiState.activeWalkingRoute
+            MapEffect(activeRoute) { mapView ->
+                if (activeRoute != null && activeRoute.coordinates.size >= 2) {
+                    val pts = activeRoute.coordinates.map { (lat, lng) -> Point.fromLngLat(lng, lat) }
+                    mapView.mapboxMap.cameraForCoordinates(
+                        coordinates = pts,
+                        camera = CameraOptions.Builder().build(),
+                        coordinatesPadding = EdgeInsets(260.0, 90.0, 240.0, 90.0),
+                        maxZoom = 17.0,
+                        offset = null
+                    ) { fittedCamera ->
+                        mapViewportState.flyTo(fittedCamera)
+                    }
+                }
+            }
+
+            // In-app walking route polyline when active
             if (activeRoute != null && activeRoute.coordinates.size >= 2) {
                 val routePoints = remember(activeRoute) {
                     activeRoute.coordinates.map { (lat, lng) -> Point.fromLngLat(lng, lat) }
@@ -264,44 +346,204 @@ fun MapDashboardScreen(
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            // 3. Search Expand: compact floating search pill that smoothly expands on tap/focus
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(if (isSearchExpanded) 20.dp else 28.dp),
                 color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 3.dp,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                shadowElevation = if (isSearchExpanded) 6.dp else 3.dp,
+                border = BorderStroke(
+                    width = if (isSearchExpanded) 1.5.dp else 1.dp,
+                    color = if (isSearchExpanded) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    }
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateContentSize(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        )
+                    )
             ) {
-                OutlinedTextField(
-                    value = uiState.filter.query,
-                    onValueChange = onSearchQueryChanged,
-                    placeholder = {
-                        Text(
-                            text = stringResource(R.string.map_search_hint),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Outlined.Search,
-                            contentDescription = null
-                        )
-                    },
-                    trailingIcon = {
-                        if (uiState.filter.query.isNotEmpty()) {
-                            IconButton(onClick = { onSearchQueryChanged("") }) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Close,
-                                    contentDescription = stringResource(R.string.map_clear_search)
-                                )
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    if (!isSearchExpanded) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 52.dp)
+                                .clickable { isSearchExpanded = true }
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Search,
+                                contentDescription = stringResource(R.string.map_search_hint),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = uiState.filter.query.ifBlank {
+                                    stringResource(R.string.map_search_hint)
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (uiState.filter.query.isBlank()) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (uiState.filter.query.isNotEmpty()) {
+                                IconButton(
+                                    onClick = { onSearchQueryChanged("") },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Close,
+                                        contentDescription = stringResource(R.string.map_clear_search),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
-                    },
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.surface
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                    } else {
+                        OutlinedTextField(
+                            value = uiState.filter.query,
+                            onValueChange = onSearchQueryChanged,
+                            placeholder = {
+                                Text(
+                                    text = stringResource(R.string.map_search_hint),
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Outlined.Search,
+                                    contentDescription = null
+                                )
+                            },
+                            trailingIcon = {
+                                IconButton(
+                                    onClick = {
+                                        if (uiState.filter.query.isNotEmpty()) {
+                                            onSearchQueryChanged("")
+                                        } else {
+                                            focusManager.clearFocus()
+                                            isSearchExpanded = false
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Close,
+                                        contentDescription = stringResource(R.string.map_clear_search)
+                                    )
+                                }
+                            },
+                            singleLine = true,
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = MaterialTheme.colorScheme.surface,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.surface
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .onFocusChanged { if (it.isFocused) isSearchExpanded = true }
+                        )
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.map_search_quick_areas),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                QUICK_DHAKA_REGIONS.forEach { region ->
+                                    AssistChip(
+                                        onClick = {
+                                            onSearchQueryChanged(region)
+                                            focusManager.clearFocus()
+                                            isSearchExpanded = false
+                                        },
+                                        label = { Text(region) },
+                                        modifier = Modifier.squashOnPress()
+                                    )
+                                }
+                            }
+
+                            val matchingRestrooms = remember(uiState.locations, uiState.filter.query) {
+                                uiState.locations.take(4)
+                            }
+                            if (matchingRestrooms.isNotEmpty()) {
+                                Text(
+                                    text = stringResource(R.string.map_search_matching_restrooms),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                matchingRestrooms.forEach { loc ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .defaultMinSize(minHeight = 48.dp)
+                                            .clickable {
+                                                focusManager.clearFocus()
+                                                isSearchExpanded = false
+                                                onSelectLocation(loc)
+                                                mapViewportState.flyTo(
+                                                    cameraOptions {
+                                                        center(Point.fromLngLat(loc.lng, loc.lat))
+                                                        zoom(15.5)
+                                                    }
+                                                )
+                                            }
+                                            .padding(horizontal = 4.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.Place,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = loc.name,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = listOf(loc.region, loc.category)
+                                                    .filter { it.isNotBlank() }
+                                                    .joinToString(" • "),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             // Quick Filter Chips Row (Filters sheet, Female, Accessible, Open Now, 4+ ★)
@@ -315,18 +557,36 @@ fun MapDashboardScreen(
                         selected = count > 0,
                         onClick = { showFilterSheet = true },
                         leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Outlined.Tune,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            BadgedBox(
+                                badge = {
+                                    if (count > 0) {
+                                        Badge(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary
+                                        ) {
+                                            AnimatedContent(
+                                                targetState = count,
+                                                transitionSpec = {
+                                                    (fadeIn(tween(150)) + scaleIn(initialScale = 0.7f, animationSpec = tween(150)))
+                                                        .togetherWith(fadeOut(tween(100)) + scaleOut(targetScale = 0.7f))
+                                                },
+                                                label = "filter_badge_count"
+                                            ) { c ->
+                                                Text(text = c.toString())
+                                            }
+                                        }
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Tune,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         },
-                        label = {
-                            Text(
-                                if (count > 0) stringResource(R.string.filters_chip_count, count)
-                                else stringResource(R.string.filters_title)
-                            )
-                        }
+                        label = { Text(stringResource(R.string.filters_title)) },
+                        modifier = Modifier.squashOnPress()
                     )
                 }
                 item {
@@ -340,7 +600,8 @@ fun MapDashboardScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                         },
-                        label = { Text(stringResource(R.string.filter_female)) }
+                        label = { Text(stringResource(R.string.filter_female)) },
+                        modifier = Modifier.squashOnPress()
                     )
                 }
                 item {
@@ -354,7 +615,8 @@ fun MapDashboardScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                         },
-                        label = { Text(stringResource(R.string.filter_accessible)) }
+                        label = { Text(stringResource(R.string.filter_accessible)) },
+                        modifier = Modifier.squashOnPress()
                     )
                 }
                 item {
@@ -368,7 +630,8 @@ fun MapDashboardScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                         },
-                        label = { Text(stringResource(R.string.filters_open_now)) }
+                        label = { Text(stringResource(R.string.filters_open_now)) },
+                        modifier = Modifier.squashOnPress()
                     )
                 }
                 item {
@@ -384,7 +647,8 @@ fun MapDashboardScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                         },
-                        label = { Text(stringResource(R.string.filters_rating_plus, 4)) }
+                        label = { Text(stringResource(R.string.filters_rating_plus, 4)) },
+                        modifier = Modifier.squashOnPress()
                     )
                 }
             }
@@ -534,7 +798,51 @@ fun MapDashboardScreen(
             }
         }
 
-        // 4. Bottom-Right Extended FAB: "Nearest restroom"
+        // 3b. Smart Recovery Pill when active filters/search return 0 matches
+        val showNoMatchesPill = !uiState.isLoading &&
+            uiState.locations.isEmpty() &&
+            (uiState.activeFilterCount > 0 || uiState.filter.query.isNotBlank())
+
+        AnimatedVisibility(
+            visible = showNoMatchesPill,
+            enter = fadeIn(tween(200)) + scaleIn(initialScale = 0.92f),
+            exit = fadeOut(tween(150)) + scaleOut(targetScale = 0.92f),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 84.dp, start = 16.dp, end = 16.dp)
+        ) {
+            Surface(
+                onClick = {
+                    onClearFilters()
+                    onSearchQueryChanged("")
+                },
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.inverseSurface,
+                contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                shadowElevation = 6.dp,
+                modifier = Modifier.squashOnPress()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 48.dp)
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.FilterAltOff,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.map_no_matches_clear_filters),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+        }
+
+        // 4. Bottom-Right Extended FAB: "Nearest • 220 m"
         ExtendedFloatingActionButton(
             onClick = {
                 val nearest = onSelectNearest()
@@ -553,12 +861,21 @@ fun MapDashboardScreen(
                     contentDescription = null
                 )
             },
-            text = { Text(stringResource(R.string.map_nearest_restroom)) },
+            text = {
+                Text(
+                    if (nearestDistanceText != null) {
+                        stringResource(R.string.map_nearest_distance_fab, nearestDistanceText)
+                    } else {
+                        stringResource(R.string.map_nearest_restroom)
+                    }
+                )
+            },
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp)
+                .squashOnPress()
         )
     }
 

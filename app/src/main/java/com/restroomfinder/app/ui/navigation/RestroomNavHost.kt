@@ -96,6 +96,9 @@ fun RestroomAppScaffold(
     onThemePreferenceChange: (ThemePreference) -> Unit,
     onResendVerification: () -> Unit = {},
     onLogout: () -> Unit = {},
+    onDeleteAccount: () -> Unit = {},
+    isDeletingAccount: Boolean = false,
+    deleteAccountError: String? = null,
     unreadAlertsCount: Int = 0
 ) {
     if (sessionState is SessionState.Initializing) {
@@ -401,7 +404,8 @@ fun RestroomAppScaffold(
                         onFilterSelected = reviewViewModel::selectQueueFilter,
                         onLocationClick = { locId ->
                             navController.navigate("review_detail/$locId")
-                        }
+                        },
+                        onRefresh = reviewViewModel::refreshQueue
                     )
                 }
             }
@@ -456,6 +460,7 @@ fun RestroomAppScaffold(
                         state = notifState,
                         onTabSelected = notificationsViewModel::selectTab,
                         onMarkAllRead = { notificationsViewModel.markAllAsRead(user.uid) },
+                        onRefresh = notificationsViewModel::refreshNotifications,
                         onNotificationClick = { notif ->
                             notificationsViewModel.markAsRead(user.uid, notif.id)
                             when (notif.type) {
@@ -486,10 +491,13 @@ fun RestroomAppScaffold(
                 if (sessionState is SessionState.Authenticated) {
                     val profileViewModel: ProfileViewModel = hiltViewModel()
                     val contributions by profileViewModel.contributions.collectAsStateWithLifecycle()
+                    val isRefreshing by profileViewModel.isRefreshing.collectAsStateWithLifecycle()
 
                     ProfileScreen(
                         user = sessionState.user,
                         contributions = contributions,
+                        isRefreshing = isRefreshing,
+                        onRefresh = profileViewModel::refreshContributions,
                         onEditProfileClick = { navController.navigate(Routes.EDIT_PROFILE) },
                         onRankInfoClick = { navController.navigate(Routes.RANK_INFO) },
                         onSettingsClick = { navController.navigate(Routes.SETTINGS) },
@@ -537,6 +545,9 @@ fun RestroomAppScaffold(
                         themePreference = themePreference,
                         onThemePreferenceChange = onThemePreferenceChange,
                         onLogoutClick = onLogout,
+                        onDeleteAccountConfirmed = onDeleteAccount,
+                        isDeletingAccount = isDeletingAccount,
+                        deleteAccountError = deleteAccountError,
                         onBackClick = { navController.popBackStack() }
                     )
                 }

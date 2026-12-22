@@ -50,6 +50,16 @@ object RankingEngine {
         return createdAtMs > 0L && (nowMs - createdAtMs) >= minAgeMs
     }
 
+    fun pointsToUnlockReviewer(
+        points: Int,
+        config: RankingConfig = RankingConfig()
+    ): Int = (config.reviewerMinPoints - points).coerceAtLeast(0)
+
+    fun pointsToNextRank(rank: RankLevel, points: Int): Int {
+        val next = rank.nextRank() ?: return 0
+        return (next.minPoints - points).coerceAtLeast(0)
+    }
+
     fun applyAward(
         user: User,
         basePoints: Int,

@@ -12,10 +12,12 @@ import com.restroomfinder.app.util.AuthValidator.ValidationError
 import com.restroomfinder.app.util.ImageUploadValidator.ImageValidationError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -50,6 +52,10 @@ class ProfileViewModel @Inject constructor(
             initialValue = null
         )
 
+    private val refreshTick = MutableStateFlow(0)
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+
     /**
      * `null` = still loading (first snapshot not received yet), so the UI never flashes
      * "No contributions yet" before real data arrives.
@@ -60,9 +66,12 @@ class ProfileViewModel @Inject constructor(
      * contributions listener, causing a visible flicker.
      */
     val contributions: StateFlow<List<RestroomLocation>?> =
-        authRepository.currentUser
-            .map { user -> user?.uid?.takeIf { it.isNotBlank() } }
-            .distinctUntilChanged()
+        combine(
+            authRepository.currentUser
+                .map { user -> user?.uid?.takeIf { it.isNotBlank() } }
+                .distinctUntilChanged(),
+            refreshTick
+        ) { uid, _ -> uid }
             .flatMapLatest { uid ->
                 if (uid == null) {
                     flowOf(emptyList())
@@ -76,6 +85,16 @@ class ProfileViewModel @Inject constructor(
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue = null
             )
+
+    fun refreshContributions() {
+        if (_isRefreshing.value) return
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            refreshTick.update { it + 1 }
+            delay(450L)
+            _isRefreshing.value = false
+        }
+    }
 
     private val _editState = MutableStateFlow(EditProfileUiState())
     val editState: StateFlow<EditProfileUiState> = _editState.asStateFlow()

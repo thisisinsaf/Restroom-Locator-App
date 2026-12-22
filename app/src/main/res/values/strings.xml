@@ -307,4 +307,24 @@
     <string name="photo_viewer_close">Close photo viewer</string>
     <string name="photo_viewer_previous">Previous photo</string>
     <string name="photo_viewer_next">Next photo</string>
+
+    <!-- Micro-Interactions & Settings Danger Zone -->
+    <string name="motion_hold_hint">Keep holding…</string>
+    <string name="map_search_quick_areas">Quick Dhaka areas</string>
+    <string name="map_search_matching_restrooms">Matching restrooms</string>
+    <string name="review_hold_approve_button">Hold to approve</string>
+    <string name="review_hold_reject_button">Hold to reject</string>
+    <string name="reject_hold_confirm_button">Hold to reject</string>
+    <string name="settings_danger_zone_title">Danger zone</string>
+    <string name="settings_delete_account_hint">Permanently deletes your login account. This cannot be undone.</string>
+    <string name="settings_delete_account_hold">Hold to delete account</string>
+
+    <!-- High-Impact UX Improvements -->
+    <string name="map_eta_banner_format">%1$s • %2$d min walk</string>
+    <string name="map_no_matches_clear_filters">No matches • Clear filters</string>
+    <string name="map_nearest_distance_fab">Nearest • %1$s</string>
+    <string name="profile_rank_motivator_review">%1$d pts away from unlocking Review Queue</string>
+    <string name="profile_rank_motivator_age_pending">Points reached — Review Queue unlocks after 7 days</string>
+    <string name="profile_rank_motivator_next">%1$d pts away from %2$s</string>
+    <string name="profile_rank_motivator_max">Top rank reached • Community Guardian</string>
 </resources>

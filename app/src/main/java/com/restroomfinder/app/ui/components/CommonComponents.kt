@@ -1,8 +1,19 @@
 package com.restroomfinder.app.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -56,27 +68,63 @@ fun PrimaryButton(
     enabled: Boolean = true,
     isLoading: Boolean = false
 ) {
-    Button(
-        onClick = onClick,
-        enabled = enabled && !isLoading,
-        shape = MaterialTheme.shapes.small,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        modifier = modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp)
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
     ) {
-        if (isLoading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(20.dp),
-                strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onPrimary
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-        }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge
+        val targetWidth = if (isLoading) 48.dp else maxWidth
+        val animatedWidth by animateDpAsState(
+            targetValue = targetWidth,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            ),
+            label = "primary_btn_width"
         )
+        val animatedCorner by animateDpAsState(
+            targetValue = if (isLoading) 24.dp else 8.dp,
+            animationSpec = tween(durationMillis = 220),
+            label = "primary_btn_corner"
+        )
+
+        Button(
+            onClick = onClick,
+            enabled = enabled && !isLoading,
+            shape = RoundedCornerShape(animatedCorner),
+            contentPadding = if (isLoading) {
+                PaddingValues(0.dp)
+            } else {
+                PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+            },
+            modifier = Modifier
+                .width(animatedWidth)
+                .height(48.dp)
+        ) {
+            AnimatedContent(
+                targetState = isLoading,
+                transitionSpec = {
+                    (fadeIn(tween(180)) + scaleIn(initialScale = 0.85f, animationSpec = tween(180)))
+                        .togetherWith(
+                            fadeOut(tween(140)) + scaleOut(targetScale = 0.85f, animationSpec = tween(140))
+                        )
+                },
+                label = "primary_btn_content"
+            ) { loading ->
+                if (loading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.5.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Text(
+                        text = text,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1
+                    )
+                }
+            }
+        }
     }
 }
 

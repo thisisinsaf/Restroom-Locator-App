@@ -49,15 +49,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
 import com.restroomfinder.app.R
 import com.restroomfinder.app.domain.model.AccessibilityFeature
 import com.restroomfinder.app.domain.model.GenderType
 import com.restroomfinder.app.domain.model.RestroomLocation
 import com.restroomfinder.app.domain.model.WalkingRoute
+import com.restroomfinder.app.ui.components.CategoryFlatBadge
 import com.restroomfinder.app.ui.components.FullScreenImageViewerDialog
 import com.restroomfinder.app.ui.components.PrimaryButton
 import com.restroomfinder.app.ui.components.SecondaryButton
+import com.restroomfinder.app.ui.components.ShimmerPhotoPlaceholder
 import com.restroomfinder.app.ui.components.StatusBadge
 import com.restroomfinder.app.ui.theme.AppTheme
 import com.restroomfinder.app.util.GeoUtils
@@ -117,10 +119,32 @@ fun LocationDetailSheet(
             if (location.photos.isNotEmpty()) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     itemsIndexed(location.photos) { index, url ->
-                        AsyncImage(
+                        SubcomposeAsyncImage(
                             model = url,
                             contentDescription = location.name,
                             contentScale = ContentScale.Crop,
+                            loading = {
+                                ShimmerPhotoPlaceholder(
+                                    modifier = Modifier
+                                        .width(220.dp)
+                                        .height(132.dp)
+                                )
+                            },
+                            error = {
+                                Box(
+                                    modifier = Modifier
+                                        .width(220.dp)
+                                        .height(132.dp)
+                                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Photo,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            },
                             modifier = Modifier
                                 .width(220.dp)
                                 .height(132.dp)
@@ -156,17 +180,22 @@ fun LocationDetailSheet(
                 }
             }
 
-            // Title + Approved Badge
+            // Category Flat Badge + Title + Status Badge
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                CategoryFlatBadge(
+                    category = location.category,
+                    size = 40.dp,
+                    iconSize = 22.dp
+                )
                 Text(
                     text = location.name,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f).padding(end = 8.dp)
+                    modifier = Modifier.weight(1f)
                 )
                 StatusBadge(status = location.status)
             }

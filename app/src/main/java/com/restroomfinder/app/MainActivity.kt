@@ -26,6 +26,8 @@ class MainActivity : ComponentActivity() {
             val themePreference by mainViewModel.themePreference.collectAsStateWithLifecycle()
             val sessionState by mainViewModel.sessionState.collectAsStateWithLifecycle()
             val unreadAlertsCount by mainViewModel.unreadAlertsCount.collectAsStateWithLifecycle()
+            val isDeletingAccount by mainViewModel.isDeletingAccount.collectAsStateWithLifecycle()
+            val deleteAccountError by mainViewModel.deleteAccountError.collectAsStateWithLifecycle()
 
             LaunchedEffect(sessionState) {
                 if (sessionState is SessionState.Authenticated) {
@@ -40,6 +42,9 @@ class MainActivity : ComponentActivity() {
                     onThemePreferenceChange = mainViewModel::setThemePreference,
                     onResendVerification = mainViewModel::sendVerificationEmail,
                     onLogout = mainViewModel::logout,
+                    onDeleteAccount = mainViewModel::deleteAccount,
+                    isDeletingAccount = isDeletingAccount,
+                    deleteAccountError = deleteAccountError,
                     unreadAlertsCount = unreadAlertsCount
                 )
             }

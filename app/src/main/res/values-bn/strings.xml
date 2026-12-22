@@ -307,4 +307,24 @@
     <string name="photo_viewer_close">ছবি ভিউয়ার বন্ধ করুন</string>
     <string name="photo_viewer_previous">পূর্ববর্তী ছবি</string>
     <string name="photo_viewer_next">পরবর্তী ছবি</string>
+
+    <!-- Micro-Interactions & Settings Danger Zone -->
+    <string name="motion_hold_hint">চেপে ধরে রাখুন…</string>
+    <string name="map_search_quick_areas">ঢাকার জনপ্রিয় এলাকা</string>
+    <string name="map_search_matching_restrooms">মিলে যাওয়া রেস্টরুম</string>
+    <string name="review_hold_approve_button">চেপে ধরে অনুমোদন</string>
+    <string name="review_hold_reject_button">চেপে ধরে বাতিল</string>
+    <string name="reject_hold_confirm_button">চেপে ধরে বাতিল করুন</string>
+    <string name="settings_danger_zone_title">সতর্কতা অঞ্চল</string>
+    <string name="settings_delete_account_hint">আপনার অ্যাকাউন্ট স্থায়ীভাবে মুছে ফেলবে। এটি আর ফিরিয়ে আনা যাবে না।</string>
+    <string name="settings_delete_account_hold">চেপে ধরে অ্যাকাউন্ট মুছুন</string>
+
+    <!-- High-Impact UX Improvements -->
+    <string name="map_eta_banner_format">%1$s • %2$d মিনিট হাঁটা</string>
+    <string name="map_no_matches_clear_filters">কোনো মিল নেই • ফিল্টার মুছুন</string>
+    <string name="map_nearest_distance_fab">নিকটতম • %1$s</string>
+    <string name="profile_rank_motivator_review">রিভিউ কিউ আনলক করতে আরও %1$d পয়েন্ট বাকি</string>
+    <string name="profile_rank_motivator_age_pending">পয়েন্ট পূর্ণ হয়েছে — ৭ দিন পর রিভিউ কিউ আনলক হবে</string>
+    <string name="profile_rank_motivator_next">%2$s হতে আরও %1$d পয়েন্ট বাকি</string>
+    <string name="profile_rank_motivator_max">সর্বোচ্চ র‍্যাঙ্ক অর্জিত • কমিউনিটি গার্ডিয়ান</string>
 </resources>

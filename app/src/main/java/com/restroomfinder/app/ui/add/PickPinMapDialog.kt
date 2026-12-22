@@ -24,8 +24,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -121,9 +128,22 @@ fun PickPinMapDialog(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                 ) {
+                    val haptic = LocalHapticFeedback.current
                     val center = mapViewportState.cameraState?.center
                     val curLat = center?.latitude() ?: startLat
                     val curLng = center?.longitude() ?: startLng
+
+                    // Subtle haptic tick when user finishes dragging the map pin to a new spot
+                    var lastHapticCoords by remember { mutableStateOf(startLat to startLng) }
+                    LaunchedEffect(curLat, curLng) {
+                        kotlinx.coroutines.delay(140L)
+                        val moved = kotlin.math.abs(curLat - lastHapticCoords.first) > 0.0001 ||
+                            kotlin.math.abs(curLng - lastHapticCoords.second) > 0.0001
+                        if (moved) {
+                            lastHapticCoords = curLat to curLng
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
+                    }
 
                     val guaranteedBottomInsets = WindowInsets.navigationBars.union(
                         WindowInsets(bottom = 56.dp)
@@ -149,7 +169,10 @@ fun PickPinMapDialog(
                         )
                         PrimaryButton(
                             text = stringResource(R.string.add_confirm_location),
-                            onClick = { onConfirm(curLat, curLng) }
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onConfirm(curLat, curLng)
+                            }
                         )
                     }
                 }

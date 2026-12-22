@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import com.restroomfinder.app.BuildConfig
 import com.restroomfinder.app.R
 import com.restroomfinder.app.domain.model.ThemePreference
+import com.restroomfinder.app.ui.auth.AuthErrorBanner
+import com.restroomfinder.app.ui.components.HoldToConfirmButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,7 +47,10 @@ fun SettingsScreen(
     onThemePreferenceChange: (ThemePreference) -> Unit,
     onLogoutClick: () -> Unit,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onDeleteAccountConfirmed: () -> Unit = {},
+    isDeletingAccount: Boolean = false,
+    deleteAccountError: String? = null
 ) {
     Scaffold(
         topBar = {
@@ -164,6 +169,7 @@ fun SettingsScreen(
             // Logout
             OutlinedButton(
                 onClick = onLogoutClick,
+                enabled = !isDeletingAccount,
                 shape = MaterialTheme.shapes.small,
                 border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
                 modifier = Modifier
@@ -175,6 +181,45 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.error
                 )
+            }
+
+            // Danger Zone: Hold-to-Confirm Delete Account
+            Card(
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_danger_zone_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_delete_account_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (!deleteAccountError.isNullOrBlank()) {
+                        AuthErrorBanner(
+                            message = deleteAccountError,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    HoldToConfirmButton(
+                        text = stringResource(R.string.settings_delete_account_hold),
+                        onConfirmed = onDeleteAccountConfirmed,
+                        isLoading = isDeletingAccount,
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        fillColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        filledContentColor = MaterialTheme.colorScheme.onError
+                    )
+                }
             }
         }
     }

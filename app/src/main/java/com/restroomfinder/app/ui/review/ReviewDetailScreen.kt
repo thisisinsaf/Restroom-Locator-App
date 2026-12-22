@@ -17,15 +17,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,6 +44,7 @@ import com.restroomfinder.app.domain.model.User
 import com.restroomfinder.app.domain.model.VoteDecision
 import com.restroomfinder.app.ui.auth.AuthErrorBanner
 import com.restroomfinder.app.ui.components.FullScreenImageViewerDialog
+import com.restroomfinder.app.ui.components.HoldToConfirmButton
 import com.restroomfinder.app.ui.components.RestroomLoadingView
 import com.restroomfinder.app.ui.components.StatusBadge
 import com.restroomfinder.app.ui.theme.AppTheme
@@ -129,35 +127,29 @@ fun ReviewDetailScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    OutlinedButton(
-                                        onClick = onOpenRejectSheet,
+                                    HoldToConfirmButton(
+                                        text = stringResource(R.string.review_hold_reject_button),
+                                        onConfirmed = onOpenRejectSheet,
                                         enabled = !state.isSubmittingVote,
-                                        shape = MaterialTheme.shapes.small,
-                                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(48.dp)
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.review_reject_button),
-                                            color = MaterialTheme.colorScheme.error
-                                        )
-                                    }
+                                        isLoading = false,
+                                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                                        fillColor = MaterialTheme.colorScheme.error,
+                                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                        filledContentColor = MaterialTheme.colorScheme.onError,
+                                        modifier = Modifier.weight(1f)
+                                    )
 
-                                    Button(
-                                        onClick = onApproveClick,
+                                    HoldToConfirmButton(
+                                        text = stringResource(R.string.review_hold_approve_button),
+                                        onConfirmed = onApproveClick,
                                         enabled = !state.isSubmittingVote,
-                                        shape = MaterialTheme.shapes.small,
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = AppTheme.extendedColors.success,
-                                            contentColor = MaterialTheme.colorScheme.onPrimary
-                                        ),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(48.dp)
-                                    ) {
-                                        Text(text = stringResource(R.string.review_approve_button))
-                                    }
+                                        isLoading = state.isSubmittingVote,
+                                        containerColor = AppTheme.extendedColors.successContainer,
+                                        fillColor = AppTheme.extendedColors.success,
+                                        contentColor = AppTheme.extendedColors.onSuccessContainer,
+                                        filledContentColor = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.weight(1f)
+                                    )
                                 }
                             }
                         }

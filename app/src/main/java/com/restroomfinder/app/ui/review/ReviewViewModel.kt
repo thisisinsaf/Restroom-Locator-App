@@ -13,6 +13,7 @@ import com.restroomfinder.app.util.AppResult
 import com.restroomfinder.app.util.VotingStateMachine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +34,7 @@ enum class ReviewQueueFilter {
 
 data class ReviewQueueUiState(
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val allPending: List<RestroomLocation> = emptyList(),
     val filteredPending: List<RestroomLocation> = emptyList(),
     val selectedFilter: ReviewQueueFilter = ReviewQueueFilter.ALL
@@ -62,13 +64,16 @@ class ReviewViewModel @Inject constructor(
 
     private val queueFilter = MutableStateFlow(ReviewQueueFilter.ALL)
     private val currentReviewerUid = MutableStateFlow("")
+    private val refreshTick = MutableStateFlow(0)
+    private val _isRefreshing = MutableStateFlow(false)
 
     val queueState: StateFlow<ReviewQueueUiState> =
         combine(
-            reviewRepository.observePendingQueue(),
+            refreshTick.flatMapLatest { reviewRepository.observePendingQueue() },
             queueFilter,
-            currentReviewerUid
-        ) { pending, filter, uid ->
+            currentReviewerUid,
+            _isRefreshing
+        ) { pending, filter, uid, refreshing ->
             val filtered = when (filter) {
                 ReviewQueueFilter.ALL -> pending
                 ReviewQueueFilter.NEEDS_MY_VOTE -> pending.filter { loc ->
@@ -78,6 +83,7 @@ class ReviewViewModel @Inject constructor(
             }
             ReviewQueueUiState(
                 isLoading = false,
+                isRefreshing = refreshing,
                 allPending = pending,
                 filteredPending = filtered,
                 selectedFilter = filter
@@ -87,6 +93,16 @@ class ReviewViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = ReviewQueueUiState(isLoading = true)
         )
+
+    fun refreshQueue() {
+        if (_isRefreshing.value) return
+        viewModelScope.launch {
+            _isRefreshing.value = true
+            refreshTick.update { it + 1 }
+            delay(450L)
+            _isRefreshing.value = false
+        }
+    }
 
     private val activeLocationId = MutableStateFlow<String?>(null)
     private val _detailFormState = MutableStateFlow(ReviewDetailUiState())

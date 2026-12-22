@@ -1,5 +1,10 @@
 package com.restroomfinder.app.ui.profile
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +25,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,7 +36,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,9 +56,12 @@ import com.restroomfinder.app.R
 import com.restroomfinder.app.domain.model.RestroomLocation
 import com.restroomfinder.app.domain.model.User
 import com.restroomfinder.app.ui.components.AppTextButton
+import com.restroomfinder.app.ui.components.CategoryFlatBadge
 import com.restroomfinder.app.ui.components.SecondaryButton
+import com.restroomfinder.app.ui.components.SkeletonContributionList
 import com.restroomfinder.app.ui.components.StatusBadge
 import com.restroomfinder.app.ui.theme.AppTheme
+import com.restroomfinder.app.util.RankingEngine
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,7 +73,9 @@ fun ProfileScreen(
     onSettingsClick: () -> Unit,
     onResendVerification: () -> Unit,
     onLogoutClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isRefreshing: Boolean = false,
+    onRefresh: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -88,14 +103,20 @@ fun ProfileScreen(
         containerColor = MaterialTheme.colorScheme.background,
         modifier = modifier
     ) { innerPadding ->
-        Column(
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = onRefresh,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
             // Header: Avatar, Name, Identifier, Rank Badge & Progress Bar
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -121,6 +142,20 @@ fun ProfileScreen(
                 )
 
                 val nextRank = user.rank.nextRank()
+                var animateEntered by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) { animateEntered = true }
+
+                val animatedPoints by animateIntAsState(
+                    targetValue = if (animateEntered) user.points else 0,
+                    animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+                    label = "profile_points_count"
+                )
+                val animatedProgress by animateFloatAsState(
+                    targetValue = if (animateEntered) user.rank.progressToNext(user.points) else 0f,
+                    animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing),
+                    label = "profile_rank_progress"
+                )
+
                 Surface(
                     color = MaterialTheme.colorScheme.primaryContainer,
                     shape = CircleShape
@@ -137,9 +172,9 @@ fun ProfileScreen(
                             modifier = Modifier.size(16.dp)
                         )
                         val badgeText = if (nextRank != null) {
-                            stringResource(R.string.profile_rank_points_next, user.rank.title, user.points, nextRank.minPoints)
+                            stringResource(R.string.profile_rank_points_next, user.rank.title, animatedPoints, nextRank.minPoints)
                         } else {
-                            stringResource(R.string.profile_rank_points_max, user.rank.title, user.points)
+                            stringResource(R.string.profile_rank_points_max, user.rank.title, animatedPoints)
                         }
                         Text(
                             text = badgeText,
@@ -150,13 +185,34 @@ fun ProfileScreen(
                 }
 
                 LinearProgressIndicator(
-                    progress = { user.rank.progressToNext(user.points) },
+                    progress = { animatedProgress },
                     modifier = Modifier
                         .fillMaxWidth(0.75f)
-                        .height(6.dp)
+                        .height(8.dp)
                         .clip(CircleShape),
                     color = MaterialTheme.colorScheme.primary,
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+
+                val motivatorText = when {
+                    !user.canAccessReviewQueue -> {
+                        val ptsLeft = RankingEngine.pointsToUnlockReviewer(user.points)
+                        if (ptsLeft > 0) {
+                            stringResource(R.string.profile_rank_motivator_review, ptsLeft)
+                        } else {
+                            stringResource(R.string.profile_rank_motivator_age_pending)
+                        }
+                    }
+                    nextRank != null -> {
+                        val ptsLeft = RankingEngine.pointsToNextRank(user.rank, user.points)
+                        stringResource(R.string.profile_rank_motivator_next, ptsLeft, nextRank.title)
+                    }
+                    else -> stringResource(R.string.profile_rank_motivator_max)
+                }
+                Text(
+                    text = motivatorText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
 
@@ -227,56 +283,56 @@ fun ProfileScreen(
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
-                if (contributions == null) {
-                    // First snapshot still loading — show a spinner, never the empty message.
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            strokeWidth = 2.5.dp
+                Crossfade(
+                    targetState = contributions == null,
+                    animationSpec = tween(durationMillis = 220),
+                    label = "profile_contributions_skeleton_handoff"
+                ) { loading ->
+                    if (loading) {
+                        SkeletonContributionList(count = 3)
+                    } else if (contributions.isNullOrEmpty()) {
+                        Text(
+                            text = stringResource(R.string.profile_contributions_empty),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
                         )
-                    }
-                } else if (contributions.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.profile_contributions_empty),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    )
-                } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        contributions.forEach { loc ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                    Text(
-                                        text = loc.name,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            contributions.forEach { loc ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    CategoryFlatBadge(
+                                        category = loc.category,
+                                        size = 36.dp,
+                                        iconSize = 18.dp
                                     )
-                                    Text(
-                                        text = listOf(loc.category, loc.region).filter { it.isNotBlank() }.joinToString(" • "),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = loc.name,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = listOf(loc.category, loc.region).filter { it.isNotBlank() }.joinToString(" • "),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    StatusBadge(status = loc.status)
                                 }
-                                StatusBadge(status = loc.status)
                             }
                         }
                     }
@@ -300,6 +356,7 @@ fun ProfileScreen(
             }
 
             Spacer(modifier = Modifier.height(8.dp))
+            }
         }
     }
 }

@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
@@ -23,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -31,7 +36,9 @@ import com.restroomfinder.app.domain.model.AccessibilityFeature
 import com.restroomfinder.app.domain.model.GenderType
 import com.restroomfinder.app.domain.model.LocationFilter
 import com.restroomfinder.app.ui.components.AppTextButton
+import com.restroomfinder.app.ui.components.CategoryIconSpec
 import com.restroomfinder.app.ui.components.PrimaryButton
+import com.restroomfinder.app.ui.components.squashOnPress
 import com.restroomfinder.app.util.LocationValidator
 
 /**
@@ -51,6 +58,7 @@ fun FilterBottomSheet(
     onClearAll: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface
@@ -95,7 +103,8 @@ fun FilterBottomSheet(
                     FilterChip(
                         selected = g in filter.selectedGenders,
                         onClick = { onToggleGender(g) },
-                        label = { Text(stringResource(labelRes)) }
+                        label = { Text(stringResource(labelRes)) },
+                        modifier = Modifier.squashOnPress()
                     )
                 }
             }
@@ -120,6 +129,7 @@ fun FilterBottomSheet(
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 44.dp)
                             .clickable(role = Role.Checkbox) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onToggleAccessibilitySubOption(feature)
                             },
                         verticalAlignment = Alignment.CenterVertically
@@ -149,10 +159,20 @@ fun FilterBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 LocationValidator.CATEGORIES.forEach { cat ->
+                    val spec = CategoryIconSpec.fromCategory(cat)
                     FilterChip(
                         selected = filter.category == cat,
                         onClick = { onSelectCategory(cat) },
-                        label = { Text(cat) }
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(id = spec.drawableRes),
+                                contentDescription = null,
+                                tint = spec.accentColor,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        },
+                        label = { Text(cat) },
+                        modifier = Modifier.squashOnPress()
                     )
                 }
             }
@@ -173,7 +193,8 @@ fun FilterBottomSheet(
                                 if (stars == 0) stringResource(R.string.filters_rating_any)
                                 else stringResource(R.string.filters_rating_plus, stars)
                             )
-                        }
+                        },
+                        modifier = Modifier.squashOnPress()
                     )
                 }
             }
@@ -193,7 +214,10 @@ fun FilterBottomSheet(
                 )
                 Switch(
                     checked = filter.openNowOnly,
-                    onCheckedChange = { onToggleOpenNow() }
+                    onCheckedChange = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onToggleOpenNow()
+                    }
                 )
             }
 

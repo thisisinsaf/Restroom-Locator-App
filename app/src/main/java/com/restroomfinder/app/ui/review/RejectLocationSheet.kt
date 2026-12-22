@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -29,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.restroomfinder.app.R
 import com.restroomfinder.app.domain.model.RejectReason
 import com.restroomfinder.app.ui.components.AppTextField
+import com.restroomfinder.app.ui.components.HoldToConfirmButton
 import com.restroomfinder.app.ui.components.SecondaryButton
 
 /**
@@ -129,20 +128,17 @@ fun RejectLocationSheet(
                     modifier = Modifier.weight(1f)
                 )
 
-                Button(
-                    onClick = onConfirmReject,
+                HoldToConfirmButton(
+                    text = stringResource(R.string.reject_hold_confirm_button),
+                    onConfirmed = onConfirmReject,
                     enabled = !isSubmitting,
-                    shape = MaterialTheme.shapes.small,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                ) {
-                    Text(text = stringResource(R.string.reject_confirm_button))
-                }
+                    isLoading = isSubmitting,
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    fillColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    filledContentColor = MaterialTheme.colorScheme.onError,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Spacer(modifier = Modifier.height(12.dp))

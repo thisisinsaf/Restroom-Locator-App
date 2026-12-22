@@ -170,7 +170,19 @@ class Phase3ProfileTest {
             // Updating points / locationsAdded for the same uid must NOT tear down & recreate the listener
             authRepo.userFlow.value = initialUser.copy(points = 35, locationsAdded = 2)
             assertEquals(1, userRepo.contributionSubscribeCalls)
+
+            // Explicit pull-to-refresh re-subscribes cleanly without breaking state
+            vm.refreshContributions()
+            assertEquals(2, userRepo.contributionSubscribeCalls)
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun `RankingEngine motivator helpers compute points to unlock reviewer and next rank`() {
+        assertEquals(60, com.restroomfinder.app.util.RankingEngine.pointsToUnlockReviewer(140))
+        assertEquals(0, com.restroomfinder.app.util.RankingEngine.pointsToUnlockReviewer(220))
+        assertEquals(150, com.restroomfinder.app.util.RankingEngine.pointsToNextRank(RankLevel.TRUSTED, 350))
+        assertEquals(0, com.restroomfinder.app.util.RankingEngine.pointsToNextRank(RankLevel.GUARDIAN, 600))
     }
 }

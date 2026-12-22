@@ -1,5 +1,7 @@
 package com.restroomfinder.app.ui.notifications
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -23,7 +27,6 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,7 +47,8 @@ import com.restroomfinder.app.domain.model.AppNotification
 import com.restroomfinder.app.domain.model.NotificationType
 import com.restroomfinder.app.ui.components.AppTextButton
 import com.restroomfinder.app.ui.components.RestroomEmptyView
-import com.restroomfinder.app.ui.components.RestroomLoadingView
+import com.restroomfinder.app.ui.components.SkeletonCardList
+import com.restroomfinder.app.ui.components.SlidingPillTabBar
 import com.restroomfinder.app.ui.theme.AppTheme
 import java.text.DateFormat
 import java.util.Date
@@ -60,7 +65,8 @@ fun NotificationsScreen(
     onTabSelected: (AlertsTab) -> Unit,
     onMarkAllRead: () -> Unit,
     onNotificationClick: (AppNotification) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRefresh: () -> Unit = {}
 ) {
     Scaffold(
         topBar = {
@@ -94,37 +100,23 @@ fun NotificationsScreen(
                 .padding(innerPadding)
         ) {
             if (state.isReviewer) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    FilterChip(
-                        selected = state.selectedTab == AlertsTab.REVIEW_TASKS,
-                        onClick = { onTabSelected(AlertsTab.REVIEW_TASKS) },
-                        label = {
-                            Text(
-                                stringResource(
-                                    R.string.alerts_tab_review_tasks,
-                                    state.unreadReviewCount
-                                )
-                            )
-                        }
+                val tabs = listOf(
+                    AlertsTab.REVIEW_TASKS to stringResource(
+                        R.string.alerts_tab_review_tasks,
+                        state.unreadReviewCount
+                    ),
+                    AlertsTab.PERSONAL to stringResource(
+                        R.string.alerts_tab_personal,
+                        state.unreadPersonalCount
                     )
-                    FilterChip(
-                        selected = state.selectedTab == AlertsTab.PERSONAL,
-                        onClick = { onTabSelected(AlertsTab.PERSONAL) },
-                        label = {
-                            Text(
-                                stringResource(
-                                    R.string.alerts_tab_personal,
-                                    state.unreadPersonalCount
-                                )
-                            )
-                        }
-                    )
-                }
+                )
+                val selectedIdx = tabs.indexOfFirst { it.first == state.selectedTab }.coerceAtLeast(0)
+                SlidingPillTabBar(
+                    items = tabs.map { it.second },
+                    selectedIndex = selectedIdx,
+                    onSelect = { idx -> onTabSelected(tabs[idx].first) },
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                )
             }
 
             val visibleItems = when (state.selectedTab) {
@@ -132,29 +124,43 @@ fun NotificationsScreen(
                 AlertsTab.PERSONAL -> state.personalNotifications
             }
 
-            when {
-                state.isLoading -> RestroomLoadingView()
-                visibleItems.isEmpty() -> RestroomEmptyView(
-                    message = stringResource(
-                        if (state.selectedTab == AlertsTab.REVIEW_TASKS) {
-                            R.string.alerts_empty_review_tasks
-                        } else {
-                            R.string.alerts_empty_personal
-                        }
-                    ),
-                    icon = Icons.Outlined.NotificationsNone
-                )
-                else -> {
-                    LazyColumn(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(visibleItems, key = { it.id }) { notif ->
-                            NotificationItemCard(
-                                notification = notif,
-                                onClick = { onNotificationClick(notif) }
-                            )
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Crossfade(
+                    targetState = state.isLoading,
+                    animationSpec = tween(durationMillis = 220),
+                    label = "alerts_skeleton_handoff",
+                    modifier = Modifier.fillMaxSize()
+                ) { loading ->
+                    when {
+                        loading -> SkeletonCardList(count = 5)
+                        visibleItems.isEmpty() -> RestroomEmptyView(
+                            message = stringResource(
+                                if (state.selectedTab == AlertsTab.REVIEW_TASKS) {
+                                    R.string.alerts_empty_review_tasks
+                                } else {
+                                    R.string.alerts_empty_personal
+                                }
+                            ),
+                            icon = Icons.Outlined.NotificationsNone,
+                            modifier = Modifier.verticalScroll(rememberScrollState())
+                        )
+                        else -> {
+                            LazyColumn(
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                items(visibleItems, key = { it.id }) { notif ->
+                                    NotificationItemCard(
+                                        notification = notif,
+                                        onClick = { onNotificationClick(notif) }
+                                    )
+                                }
+                            }
                         }
                     }
                 }

@@ -393,5 +393,11 @@ class Phase2AuthTest {
         val networkMsg = AuthErrorMapper.mapSocialLoginException(ConnectException("refused"))
         assertEquals(AuthErrorMapper.NETWORK_ERROR_MESSAGE, networkMsg)
         assertFalse(networkMsg.lowercase().contains("firebase"))
+
+        val recentLoginEx = mockk<FirebaseAuthException>(relaxed = true)
+        every { recentLoginEx.errorCode } returns "ERROR_REQUIRES_RECENT_LOGIN"
+        val deleteMsg = AuthErrorMapper.mapDeleteAccountException(recentLoginEx)
+        assertEquals(AuthErrorMapper.REQUIRES_RECENT_LOGIN_MESSAGE, deleteMsg)
+        assertFalse(deleteMsg.lowercase().contains("firebase"))
     }
 }

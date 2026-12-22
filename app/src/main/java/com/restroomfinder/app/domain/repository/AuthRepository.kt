@@ -18,4 +18,5 @@ interface AuthRepository {
     suspend fun sendEmailVerification(): AppResult<Unit>
     suspend fun continueAsGuest()
     suspend fun logout()
+    suspend fun deleteAccount(): AppResult<Unit> = AppResult.Success(Unit)
 }

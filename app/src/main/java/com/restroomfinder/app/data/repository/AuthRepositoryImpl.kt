@@ -327,6 +327,29 @@ class AuthRepositoryImpl @Inject constructor(
         setGuestFlag(false)
     }
 
+    override suspend fun deleteAccount(): AppResult<Unit> {
+        val fbUser = firebaseAuth.currentUser
+        if (fbUser == null) {
+            if (isLocalDevFallbackAllowed && lastDevUid != null) {
+                localDevAuthStore.clearActiveSession()
+                lastDevUid = null
+                setGuestFlag(false)
+                return AppResult.Success(Unit)
+            }
+            return AppResult.Error(AuthErrorMapper.GENERIC_ERROR_MESSAGE)
+        }
+        return try {
+            fbUser.delete().await()
+            firebaseAuth.signOut()
+            localDevAuthStore.clearActiveSession()
+            lastDevUid = null
+            setGuestFlag(false)
+            AppResult.Success(Unit)
+        } catch (t: Throwable) {
+            AppResult.Error(AuthErrorMapper.mapDeleteAccountException(t))
+        }
+    }
+
     private suspend fun setGuestFlag(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[Keys.GUEST_MODE] = enabled

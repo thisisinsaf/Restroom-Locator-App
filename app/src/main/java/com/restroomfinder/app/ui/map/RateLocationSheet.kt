@@ -21,6 +21,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.restroomfinder.app.R
@@ -28,6 +30,7 @@ import com.restroomfinder.app.ui.auth.AuthErrorBanner
 import com.restroomfinder.app.ui.components.AppTextField
 import com.restroomfinder.app.ui.components.PrimaryButton
 import com.restroomfinder.app.ui.components.SecondaryButton
+import com.restroomfinder.app.ui.components.squashOnPress
 import com.restroomfinder.app.ui.theme.AppTheme
 
 /**
@@ -84,7 +87,8 @@ fun RateLocationSheet(
                 AuthErrorBanner(message = state.errorMessage, modifier = Modifier.fillMaxWidth())
             }
 
-            // 5 tappable 48x48 stars
+            // 5 tappable 48x48 stars with crisp micro-haptics
+            val haptic = LocalHapticFeedback.current
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.Center,
@@ -93,8 +97,15 @@ fun RateLocationSheet(
                 for (star in 1..5) {
                     val filled = star <= state.selectedStars
                     IconButton(
-                        onClick = { onStarsSelected(star) },
-                        modifier = Modifier.size(48.dp)
+                        onClick = {
+                            haptic.performHapticFeedback(
+                                if (star == 5) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove
+                            )
+                            onStarsSelected(star)
+                        },
+                        modifier = Modifier
+                            .size(48.dp)
+                            .squashOnPress(pressedScale = 0.86f)
                     ) {
                         Icon(
                             imageVector = if (filled) Icons.Filled.Star else Icons.Outlined.StarBorder,

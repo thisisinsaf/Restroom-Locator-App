@@ -9,10 +9,13 @@ import com.restroomfinder.app.domain.repository.AuthRepository
 import com.restroomfinder.app.domain.repository.NotificationRepository
 import com.restroomfinder.app.domain.repository.ThemePreferencesRepository
 import com.restroomfinder.app.domain.repository.UserRepository
+import com.restroomfinder.app.util.AppResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -83,9 +86,36 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    private val _isDeletingAccount = MutableStateFlow(false)
+    val isDeletingAccount: StateFlow<Boolean> = _isDeletingAccount.asStateFlow()
+
+    private val _deleteAccountError = MutableStateFlow<String?>(null)
+    val deleteAccountError: StateFlow<String?> = _deleteAccountError.asStateFlow()
+
     fun logout() {
         viewModelScope.launch {
             authRepository.logout()
         }
+    }
+
+    fun deleteAccount() {
+        if (_isDeletingAccount.value) return
+        viewModelScope.launch {
+            _isDeletingAccount.value = true
+            _deleteAccountError.value = null
+            when (val result = authRepository.deleteAccount()) {
+                is AppResult.Success -> {
+                    _isDeletingAccount.value = false
+                }
+                is AppResult.Error -> {
+                    _isDeletingAccount.value = false
+                    _deleteAccountError.value = result.message
+                }
+            }
+        }
+    }
+
+    fun clearDeleteAccountError() {
+        _deleteAccountError.value = null
     }
 }

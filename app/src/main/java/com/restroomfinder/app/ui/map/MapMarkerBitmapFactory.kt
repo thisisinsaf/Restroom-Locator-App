@@ -1,47 +1,77 @@
 package com.restroomfinder.app.ui.map
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Typeface
+import android.graphics.RectF
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
+import com.restroomfinder.app.ui.components.CategoryIconSpec
 
 /**
- * Generates a crisp circular "WC" marker bitmap for Mapbox PointAnnotationGroup markers.
+ * Generates crisp rounded-square Flat Badge marker bitmaps for each restroom category
+ * to render inside Mapbox PointAnnotationGroup markers.
  */
 object MapMarkerBitmapFactory {
 
-    fun createRestroomPinBitmap(
-        fillColorInt: Int = Color.parseColor("#1D4ED8"),
-        strokeColorInt: Int = Color.WHITE,
-        sizePx: Int = 88
+    fun createCategoryBadgeBitmap(
+        context: Context,
+        spec: CategoryIconSpec,
+        sizePx: Int = 96
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val center = sizePx / 2f
-        val radius = (sizePx / 2f) - 6f
+
+        val accentInt = spec.accentHex.toInt()
+        val tintInt = spec.tintHex.toInt()
+
+        val outerPad = 4f
+        val outerRadius = sizePx * 0.28f
+        val outerRect = RectF(outerPad, outerPad, sizePx - outerPad, sizePx - outerPad)
+
+        // Crisp white outer halo so the flat badge pops on both Streets and Satellite maps
+        val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.FILL
+            setShadowLayer(4f, 0f, 2f, Color.argb(65, 0, 0, 0))
+        }
+        canvas.drawRoundRect(outerRect, outerRadius, outerRadius, haloPaint)
+
+        // Inner tinted rounded-square surface + accent border
+        val innerPad = 10f
+        val innerRadius = sizePx * 0.22f
+        val innerRect = RectF(innerPad, innerPad, sizePx - innerPad, sizePx - innerPad)
 
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = fillColorInt
+            color = tintInt
             style = Paint.Style.FILL
         }
         val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = strokeColorInt
+            color = accentInt
             style = Paint.Style.STROKE
-            strokeWidth = 6f
-        }
-        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            textSize = sizePx * 0.32f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            textAlign = Paint.Align.CENTER
+            strokeWidth = 4.5f
         }
 
-        canvas.drawCircle(center, center, radius, fillPaint)
-        canvas.drawCircle(center, center, radius, strokePaint)
+        canvas.drawRoundRect(innerRect, innerRadius, innerRadius, fillPaint)
+        canvas.drawRoundRect(innerRect, innerRadius, innerRadius, strokePaint)
 
-        val textY = center - (textPaint.descent() + textPaint.ascent()) / 2f
-        canvas.drawText("WC", center, textY, textPaint)
+        // Draw centered category vector drawable tinted with the category's accent color
+        val rawDrawable = ContextCompat.getDrawable(context, spec.drawableRes)
+        if (rawDrawable != null) {
+            val wrapped = DrawableCompat.wrap(rawDrawable.mutate())
+            DrawableCompat.setTint(wrapped, accentInt)
+            val iconMargin = (sizePx * 0.25f).toInt()
+            wrapped.setBounds(iconMargin, iconMargin, sizePx - iconMargin, sizePx - iconMargin)
+            wrapped.draw(canvas)
+        }
+
         return bitmap
     }
+
+    fun createAllCategoryBitmaps(context: Context): Map<CategoryIconSpec, Bitmap> =
+        CategoryIconSpec.entries.associateWith { spec ->
+            createCategoryBadgeBitmap(context, spec)
+        }
 }
